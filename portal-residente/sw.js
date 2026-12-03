@@ -1,5 +1,5 @@
 importScripts('./support-messages.js','./notifications-core.js','./push-store.js');
-const CACHE='portal-residente-v10';
+const CACHE='portal-residente-v11';
 const FILES=['./resident-topics.js','./resident-topics.css','./point-security.js','../shared/attendance-records.js','../shared/attendance-records.css','./','./index.html','./manifest.webmanifest','./icon.svg','./evaluation-records.js','./support-messages.js','./notifications-core.js','./notifications.css','./notifications.js','./push-store.js','./push-client.js'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('portal-residente-')&&key!==CACHE).map(key=>caches.delete(key)))));self.clients.claim()});
