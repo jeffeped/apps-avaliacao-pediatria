@@ -18,6 +18,7 @@
   <script src="evaluation-exports.js" defer></script>
   <script src="attendance-pdf.js" defer></script>
   <script src="attendance-exports.js" defer></script>
+  <script src="epa-piloto.js" defer></script>
   <style>
     :root{
       --green:#007a4d;--green-dark:#005e3b;--green-soft:#e8f5ef;
@@ -98,6 +99,7 @@
       .table-wrap{overflow:visible;border:0}.table-wrap table{min-width:0;background:transparent}.table-wrap thead{display:none}.table-wrap tbody{display:grid;gap:10px}.table-wrap tr{display:grid;grid-template-columns:1fr 1fr;background:#fff;border:1px solid var(--line);border-radius:13px;padding:3px 12px;box-shadow:0 3px 12px rgba(20,52,72,.05)}.table-wrap td{display:block;padding:11px 5px;border-bottom:1px solid #edf1f3}.table-wrap td::before{content:attr(data-label);display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.04em;font-weight:800;margin-bottom:5px}.table-wrap td:first-child,.table-wrap td:nth-child(2),.table-wrap td:last-child{grid-column:1/-1}.table-wrap td:nth-last-child(-n+1){border-bottom:0}
     }
     @media(max-width:480px){.filters{grid-template-columns:1fr}.summary{gap:8px}.metric{padding:13px}.metric-value{font-size:23px}.profile img{width:36px;height:36px}.btn-out{padding:8px 10px}.table-wrap tr{grid-template-columns:1fr}.table-wrap td{grid-column:1/-1}}
+    #view-fichaepa fieldset{min-width:0;border:0;padding:0;margin:0}#view-fichaepa fieldset.card{margin:0 0 14px;padding:18px;border:1px solid var(--line)}#view-fichaepa legend{font-weight:700;color:var(--blue);padding:0 5px}#fe-logo{background:white;padding:8px;border-radius:10px}#fe-logo img{display:block;max-width:100%}
   </style>
 </head>
 <body>
@@ -128,6 +130,7 @@
       <button id="tab-frequencia" onclick="showView('frequencia')">Frequência</button>
       <button id="tab-avaliacao" onclick="showView('avaliacao')">Avaliar residente</button>
       <button id="tab-feedback" onclick="showView('feedback')">Guia de feedback</button>
+      <button id="tab-fichaepa" onclick="showView('fichaepa')">Ficha EPA</button>
       <button id="tab-apcs" onclick="showView('apcs')">APCs</button>
       <button id="tab-validacoes" onclick="showView('validacoes')">Validações</button>
     </nav>
@@ -233,6 +236,38 @@
       <div class="apc-grid" id="apcGrid"></div>
     </section>
 
+    <section id="view-fichaepa" class="content view hide">
+      <div class="card hero"><div class="hero-copy"><div class="eyebrow">Piloto · Portal do Preceptor</div><h2>Ficha de observação de EPA</h2><p class="muted">Uma ficha para todos os cenários. Selecione uma das 14 EPAs da SBP.</p></div><div class="hero-logo" id="fe-logo"></div></div>
+      <div class="card apc-intro">Descreva apenas o necessário para a devolutiva. Não inclua nome, leito, prontuário ou outro identificador de paciente. A ficha não compõe a nota do módulo.</div>
+      <div class="card" id="fe-status" role="status" aria-live="polite">Consultando o acesso…</div>
+      <form id="fe-form" class="hide">
+        <div class="card"><h3>1. Identificar a observação</h3>
+          <div class="field"><label for="fe-res">Residente</label><select id="fe-res" required><option value="">Selecione</option></select><small id="fe-modulo" class="muted"></small></div>
+          <div class="field"><label for="fe-data">Data</label><input id="fe-data" type="date" required></div>
+          <div class="field"><label for="fe-tipo">Tipo de situação</label><select id="fe-tipo" required><option value="">Selecione</option><option value="real">Atendimento real</option><option value="simulacao">Simulação</option></select></div>
+          <div class="field"><label for="fe-epa">EPA da SBP</label><select id="fe-epa" required><option value="">Escolha uma das 14 EPAs</option></select><small id="fe-descricao" class="muted"></small></div>
+          <div class="field"><label for="fe-contexto">Recorte ou contexto (opcional)</label><input id="fe-contexto" maxlength="200"></div>
+        </div>
+        <div class="card"><h3>2. Registrar evidência e supervisão</h3>
+          <div class="field"><label for="fe-situacao">Situação</label><select id="fe-situacao" required><option value="">Selecione</option><option value="observada">Observada</option><option value="nao_observada">Não observada</option><option value="nao_aplica">Não se aplica</option></select></div>
+          <fieldset id="fe-observada" class="hide" disabled>
+            <div class="field"><label for="fe-obs">O que foi observado e que ajuda foi necessária?</label><textarea id="fe-obs" required maxlength="1000"></textarea></div>
+            <div class="field"><label for="fe-nivel">Supervisão recomendada em situação semelhante</label><select id="fe-nivel" required><option value="">Selecione</option></select></div>
+            <p class="muted">O nível não é nota nem autoriza autonomia. Os níveis 4 e 5 são referências formativas.</p>
+          </fieldset>
+          <fieldset id="fe-ausente" class="hide" disabled><div class="field"><label for="fe-motivo">Motivo ou próxima oportunidade</label><textarea id="fe-motivo" required maxlength="500"></textarea></div></fieldset>
+        </div>
+        <fieldset id="fe-pacto-area" class="card hide" disabled><legend>3. Pactuar o próximo passo</legend>
+          <div class="field"><label for="fe-feedback">Devolutiva</label><textarea id="fe-feedback" required maxlength="800"></textarea></div>
+          <div class="field"><label for="fe-pacto">Pactuação: ação, apoio e próxima oportunidade</label><textarea id="fe-pacto" required maxlength="800"></textarea></div>
+          <div class="field"><label for="fe-rever">Reobservação prevista (opcional)</label><input id="fe-rever" type="date"></div>
+          <label><input id="fe-ciencia" type="checkbox"> Devolutiva conversada com o residente</label>
+        </fieldset>
+        <div class="card"><button type="submit" class="secondary" id="fe-salvar">Salvar observação</button><p id="fe-retorno" role="status" aria-live="polite"></p></div>
+      </form>
+      <div class="card"><h3>Minhas observações do residente selecionado</h3><div id="fe-historico" class="muted">Selecione um residente.</div></div>
+    </section>
+
     <section id="view-validacoes" class="content view hide">
       <div class="card hero">
         <div class="hero-copy"><div class="eyebrow">Frequência</div><h2>Validação aleatória</h2><p class="muted">Em cada dia, até três residentes são sorteados. Você verá somente as verificações atribuídas a você e já liberadas pelo horário.</p></div>
@@ -303,6 +338,7 @@ function showView(view){
   if(view==='validacoes'&&!tasksLoaded)loadTasks();
   if(view==='avaliacao'){loadEvaluationResidents();loadEvaluationExports()}
   if(view==='apcs')renderApcs();
+  if(view==='fichaepa')window.residPedFichaEpa.abrir(api);
   if(view==='frequencia'){loadAttendance();loadAttendanceMonth()}
   if(view==='escala')loadSchedule();
   if(view==='local')loadModuleLocations();
