@@ -18,7 +18,7 @@
   <script src="evaluation-exports.js" defer></script>
   <script src="attendance-pdf.js" defer></script>
   <script src="attendance-exports.js" defer></script>
-  <script src="epa-piloto.js" defer></script>
+  <script src="epa-piloto.js?v=15" defer></script>
   <style>
     :root{
       --green:#007a4d;--green-dark:#005e3b;--green-soft:#e8f5ef;
@@ -124,18 +124,18 @@
     </header>
 
     <nav class="top-tabs" aria-label="Áreas do portal">
-      <button id="tab-escala" class="active" onclick="showView('escala')">Escala</button>
-      <button id="tab-local" onclick="showView('local')">Local do módulo</button>
-      <button id="tab-pontos" onclick="showView('pontos')">Painel de ponto</button>
-      <button id="tab-frequencia" onclick="showView('frequencia')">Frequência</button>
-      <button id="tab-avaliacao" onclick="showView('avaliacao')">Avaliar residente</button>
-      <button id="tab-feedback" onclick="showView('feedback')">Guia de feedback</button>
+      <button id="tab-apcs" class="active" onclick="showView('apcs')">EPAs da SBP</button>
       <button id="tab-fichaepa" onclick="showView('fichaepa')">Ficha EPA</button>
-      <button id="tab-apcs" onclick="showView('apcs')">APCs</button>
+      <button id="tab-feedback" onclick="showView('feedback')">Guia de feedback</button>
+      <button id="tab-frequencia" onclick="showView('frequencia')">Frequência</button>
+      <button id="tab-pontos" onclick="showView('pontos')">Painel de ponto</button>
+      <button id="tab-escala" onclick="showView('escala')">Escala</button>
+      <button id="tab-local" onclick="showView('local')">Local do módulo</button>
+      <button id="tab-avaliacao" onclick="showView('avaliacao')">Avaliar residente</button>
       <button id="tab-validacoes" onclick="showView('validacoes')">Validações</button>
-    </nav>
+      </nav>
 
-    <section id="view-escala" class="content view">
+    <section id="view-escala" class="content view hide">
       <div class="card hero"><div class="hero-copy"><div class="eyebrow">Escala de residência</div><h2>Residentes no módulo atual</h2><p class="muted">A escala é calculada pela data atual a partir dos períodos cadastrados. A planilha inicial não é consultada no dia a dia.</p></div><button class="secondary" onclick="loadSchedule()">↻ Atualizar</button></div>
       <div class="card"><div class="schedule-filters"><div class="field"><label for="scheduleModule">Módulo</label><select id="scheduleModule" onchange="loadSchedule()"><option value="">Todos os módulos</option></select></div><div class="field"><label for="scheduleResident">Residente</label><select id="scheduleResident" onchange="loadSchedule()"><option value="">Todos os residentes</option></select></div><button class="primary" onclick="loadSchedule()">Aplicar filtros</button></div></div>
       <div class="card"><h2>Módulo vigente</h2><div id="scheduleCurrent" class="schedule-grid"><div class="muted">Carregando escala…</div></div></div>
@@ -230,9 +230,9 @@
       </div>
     </section>
 
-    <section id="view-apcs" class="content view hide">
-      <div class="card hero"><div class="hero-copy"><div class="eyebrow">Referência pedagógica</div><h2>Atividades Profissionais Confiáveis</h2><p class="muted">Use as APCs para contextualizar observações e conversas de desenvolvimento com residentes.</p></div></div>
-      <div class="card apc-intro"><b>Referência de aprendizagem para Pediatria Geral.</b> As 12 APCs organizam situações centrais da prática pediátrica e não substituem os objetivos, a supervisão ou os instrumentos de avaliação definidos pelo programa de residência.</div>
+    <section id="view-apcs" class="content view">
+      <div class="card hero"><div class="hero-copy"><div class="eyebrow">Referência pedagógica</div><h2>EPAs da Sociedade Brasileira de Pediatria</h2><p class="muted">Atividades Profissionais Confiáveis para a Residência Médica em Pediatria.</p></div></div>
+      <div class="card apc-intro"><b>Confira as 14 EPAs da SBP.</b> Esta é a mesma lista usada na Ficha EPA. Os títulos e resumos abaixo foram adaptados do Quadro 1 do Guia de Atualização nº 71 (2026). <a href="https://www.sbp.com.br/as-epas-atividade-profissional-confiavel-para-a-residencia-medica-em-pediatria-proposta-da-sociedade-brasileira-de-pediatria/" target="_blank" rel="noopener noreferrer">Consultar a fonte na SBP</a>.</div>
       <div class="apc-grid" id="apcGrid"></div>
     </section>
 
@@ -283,26 +283,12 @@
 <script>
 const CLIENT_ID='439450410940-2teog3fo9flv2hvidgop73dtsuj4okp2.apps.googleusercontent.com';
 const API='https://script.google.com/macros/s/AKfycbwmswGhzjFwkQEo_laOjSbrEtdVZcXL4CcKj6jo-y7xFdYGSknDREDb-gGyYgZ_G_0D/exec';
-let token='',profile=null,selected={},currentView='escala',tasksLoaded=false;
+let token='',profile=null,selected={},currentView='apcs',tasksLoaded=false;
 let pointCatalog={anos:[],residentes:[]},pointJourneys=[];
 let attendanceResidents=[],attendanceRecords={},attendanceWeekStart='';
 let evaluationResidents=[],evaluationScores=[7,7,7,7,7,7,7,7,7];
 let moduleLocations=[],locationAssignments=[];
 const EVALUATION_ITEMS=[['Conhecimentos','Apreendeu os pressupostos teóricos relacionados à prática profissional','conhecimentos'],['Habilidades','Realizou com segurança procedimentos de prevenção, diagnóstico e tratamento nas práticas clínicas e/ou cirúrgicas','habilidades'],['Atitudes','Foi pontual, assíduo e cumpriu o horário destinado às atividades da residência','atitudes'],['Atitudes','Identificou problemas e propôs soluções para o bom funcionamento do setor','atitudes'],['Atitudes','Esteve disponível para executar atividades e procedimentos conforme a necessidade dos pacientes','atitudes'],['Atitudes','Relacionou-se com o paciente de forma cordial e respeitosa, explicando as condutas adotadas','atitudes'],['Atitudes','Relacionou-se com os preceptores e demais profissionais com cordialidade e respeito','atitudes'],['Atitudes','Relacionou-se com os outros residentes de forma cordial, respeitando as diferenças individuais','atitudes'],['Atitudes','Sessão anátomo-clínica: participação e desempenho','atitudes']];
-const APCS=[
-['APC 1','Atenção primária preventiva','Acompanhamento preventivo de crianças e adolescentes em todas as idades','—'],
-['APC 2','Atenção primária à criança com necessidades complexas','Cuidado longitudinal de condições crônicas, complexas ou necessidades especiais','—'],
-['APC 3','Manejo de queixas agudas frequentes','Avaliação e plano de cuidado para diagnósticos pediátricos comuns','—'],
-['APC 4','Saúde mental e comportamento','Identificação e manejo inicial de demandas comportamentais e de saúde mental','—'],
-['APC 5','Cuidado do recém-nascido antes da alta','Avaliação, orientação e planejamento da alta neonatal','—'],
-['APC 6','Encaminhamento e interconsulta especializados','Reconhecimento da necessidade, manejo inicial e comunicação para referência','—'],
-['APC 7','Paciente gravemente enfermo','Avaliação rápida, estabilização inicial e mobilização de recursos','—'],
-['APC 8','Transição e passagem de caso','Comunicação clínica segura entre profissionais e cenários de cuidado','—'],
-['APC 9','Procedimentos pediátricos comuns','Indicação, realização segura e manejo de complicações','—'],
-['APC 10','Trabalho em equipe interprofissional','Coordenação de cuidado colaborativo e centrado na família','—'],
-['APC 11','Equidade no cuidado pediátrico','Atenção às iniquidades, determinantes sociais e necessidades de cada família','—'],
-['APC 12','Tecnologia e fontes de informação','Uso crítico e seguro de tecnologia e informação para aprender e cuidar','—']
-];
 
 function api(tipo,dados={},signal){
   return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({tipo:tipo,token:token,dados:dados}),signal})
@@ -323,7 +309,7 @@ async function enter(){
     document.getElementById('login').classList.add('hide');
     document.getElementById('app').classList.remove('hide');
     setDefaultPeriod();
-    await loadSchedule();
+    showView('apcs');
   }catch(e){sessionStorage.removeItem('preceptor_token');showLoginError(e.message)}
 }
 
@@ -359,7 +345,11 @@ function formatScheduleDate(v){const p=String(v||'').split('-');return p.length=
 function scheduleRow(x){return '<div class="schedule-row"><div><b>'+esc(x.residente)+'</b>'+esc(x.ano)+'</div><div><b>'+esc(x.modulo)+'</b>'+esc(x.unidade)+'</div><div>'+formatScheduleDate(x.inicio)+' a '+formatScheduleDate(x.fim)+'</div><div><b>'+esc(x.preceptor)+'</b><small>'+esc(x.contato)+'</small></div></div>'}
 async function loadSchedule(){const current=document.getElementById('scheduleCurrent'),next=document.getElementById('scheduleNext'),all=document.getElementById('scheduleAll');if(!current)return;current.innerHTML=next.innerHTML=all.innerHTML='<div class="muted">Carregando escala…</div>';try{const r=await api('escala_preceptor',{modulo:document.getElementById('scheduleModule').value,residente:document.getElementById('scheduleResident').value});setScheduleOptions('scheduleModule',r.modulos||[],'módulos');setScheduleOptions('scheduleResident',r.residentes||[],'residentes');current.innerHTML=(r.atuais||[]).length?r.atuais.map(scheduleCard).join(''):'<div class="muted">Nenhum residente em módulo vigente com estes filtros.</div>';next.innerHTML=(r.proximos||[]).length?r.proximos.slice(0,12).map(scheduleRow).join(''):'<div class="muted">Não há próximos períodos cadastrados.</div>';all.innerHTML=(r.escala||[]).length?r.escala.map(scheduleRow).join(''):'<div class="muted">Nenhum período encontrado.</div>'}catch(e){current.innerHTML='<div class="error">'+esc(e.message)+'</div>';next.innerHTML=all.innerHTML=''}}
 
-function renderApcs(){document.getElementById('apcGrid').innerHTML=APCS.map(a=>'<article class="card apc-card"><h3>'+a[0]+' — '+a[1]+'</h3><p>'+a[2]+'</p></article>').join('')}
+function renderApcs(){
+  const box=document.getElementById('apcGrid');
+  if(window.residPedFichaEpa?.renderCatalogo)window.residPedFichaEpa.renderCatalogo(box);
+  else box.textContent='Não foi possível carregar o catálogo agora. Atualize a página.';
+}
 
 function weekDays(start){const d=new Date(start+'T12:00:00'),out=[];for(let i=0;i<5;i++){const x=new Date(d);x.setDate(d.getDate()+i);out.push(x.toISOString().slice(0,10))}return out}
 function monday(value=manausDate()){const d=new Date(value+'T12:00:00'),n=(d.getDay()+6)%7;d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)}
