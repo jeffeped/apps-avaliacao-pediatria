@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="PreceptorPed">
+  <meta name="residped-build" content="21">
   <title>Portal do Preceptor — ResidPed UEA</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -100,6 +101,12 @@
     }
     @media(max-width:480px){.filters{grid-template-columns:1fr}.summary{gap:8px}.metric{padding:13px}.metric-value{font-size:23px}.profile img{width:36px;height:36px}.btn-out{padding:8px 10px}.table-wrap tr{grid-template-columns:1fr}.table-wrap td{grid-column:1/-1}}
     #view-fichaepa fieldset{min-width:0;border:0;padding:0;margin:0}#view-fichaepa fieldset.card{margin:0 0 14px;padding:18px;border:1px solid var(--line)}#view-fichaepa legend{font-weight:700;color:var(--blue);padding:0 5px}#fe-logo{background:white;padding:8px;border-radius:10px}#fe-logo img{display:block;max-width:100%}
+    .rp-update{margin:20px auto 0;max-width:360px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#f7fbfd;text-align:center}
+    .rp-update p{font-size:.875rem;line-height:1.4;margin:0 0 5px}
+    .rp-update button{margin:5px 0 2px;min-height:44px;padding:8px 20px;border:0;border-radius:8px;background:#075f91;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+    .rp-update button:focus-visible{outline:3px solid #21485d;outline-offset:2px}
+    .rp-update button:disabled{opacity:.65;cursor:wait}
+    .rp-version{text-align:center;padding:12px 12px calc(14px + env(safe-area-inset-bottom));color:var(--muted);font-size:.8rem}
   </style>
 </head>
 <body>
@@ -110,6 +117,7 @@
     <p class="muted">Entre com a conta Google cadastrada pela coordenação. O acesso é individual.</p>
     <div id="googleBtn" style="display:flex;justify-content:center;margin-top:22px"></div>
     <div id="loginError"></div>
+    <div class="rp-update"><p id="rpUpdateStatus" role="status">Verificando atualizações…</p><button id="rpUpdateButton" type="button" hidden>Atualizar</button></div>
   </section>
 
   <main id="app" class="hide">
@@ -281,6 +289,7 @@
     </section>
 
   </main>
+  <footer class="rp-version" id="rpVersion">Versão do portal</footer>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -581,6 +590,63 @@ window.onload=()=>{
   document.getElementById('evalDate').value=manausDate();renderEvaluation();
 };
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+<script>
+(() => {
+  // Nota de publicação: incrementar residped-build junto com CACHE em sw.js.
+  const buildOf=doc=>Number(doc.querySelector('meta[name="residped-build"]')?.content||0);
+  const current=buildOf(document);
+  const status=document.getElementById('rpUpdateStatus'),button=document.getElementById('rpUpdateButton');
+  const version=document.getElementById('rpVersion'),login=document.getElementById('login');
+  version.textContent='ResidPed · Portal do Preceptor · Versão '+current;
+  let request=null,updating=false,last=0,available=0;
+  const isEntry=()=>!login.classList.contains('hide')&&!document.hidden;
+  async function remoteBuild(){
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6000);
+    try{
+      const response=await fetch(new URL('./index.html',location.href),{cache:'no-store',signal:controller.signal});
+      if(!response.ok)throw new Error('Verificação indisponível');
+      const latest=buildOf(new DOMParser().parseFromString(await response.text(),'text/html'));
+      if(!Number.isSafeInteger(latest)||latest<current)throw new Error('Versão não confirmada');
+      return latest;
+    }finally{clearTimeout(timeout)}
+  }
+  function show(latest){
+    available=latest>current?latest:0;
+    status.textContent=available?'Atualização disponível: versão '+available+'.':'Você está usando a versão mais recente.';
+    button.hidden=!available;
+  }
+  function unavailable(){
+    status.textContent='Não foi possível verificar atualizações agora.';
+    button.hidden=true;
+  }
+  function check(force=false){
+    if(!isEntry()||request||updating||(!force&&Date.now()-last<60000))return;
+    last=Date.now();
+    request=remoteBuild().then(show).catch(unavailable).finally(()=>{request=null});
+  }
+  button.addEventListener('click',async()=>{
+    if(updating||!available||!isEntry())return;
+    updating=true;button.disabled=true;status.textContent='Atualizando o portal…';
+    try{
+      const latest=await remoteBuild();
+      if(latest<=current){show(latest);return}
+      if(!isEntry()){show(latest);return}
+      const entry=new URL(location.href);
+      entry.searchParams.set('v',String(latest));
+      // Se um endereço de versão já foi aberto antes da publicação, evite seu cache.
+      entry.searchParams.set('atualizado',String(Date.now()));
+      location.replace(entry.href);
+    }catch{
+      status.textContent='Não foi possível atualizar. Tente de novo quando a conexão voltar.';
+    }finally{updating=false;button.disabled=false}
+  });
+  window.addEventListener('online',()=>check(true));
+  document.addEventListener('visibilitychange',()=>check());
+  window.addEventListener('pageshow',()=>check());
+  setInterval(()=>check(),60000);
+  check(true);
+})();
 </script>
 </body>
 </html>
