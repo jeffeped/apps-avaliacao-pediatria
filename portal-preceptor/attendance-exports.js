@@ -1,11 +1,32 @@
 let attendanceMonthlyData=null,attendanceMonthlyRequest=0,attendanceMonthlyBusy=false;
 
+function attendanceMonthResidentsForYear(){
+  const year=document.getElementById('attendancePdfYear').value;
+  return (attendanceMonthlyData?.residentes||[]).filter(r=>String(r.ano||'').trim().toUpperCase()===year);
+}
+
+function renderAttendanceMonthResidents(previous=''){
+  const select=document.getElementById('attendancePdfResident'),year=document.getElementById('attendancePdfYear').value;
+  const eligible=year?attendanceMonthResidentsForYear():[];
+  const placeholder=year?(eligible.length?'Selecione o residente':'Nenhum residente vinculado neste ano'):'Escolha o ano primeiro';
+  select.innerHTML='<option value="">'+placeholder+'</option>'+eligible.map(r=>'<option value="'+escAttr(r.id)+'">'+esc(r.nome)+' · '+esc(r.modulo)+'</option>').join('');
+  if(eligible.some(r=>r.id===previous))select.value=previous;
+  select.disabled=attendanceMonthlyBusy||!eligible.length;
+  attendanceMonthStatus();
+}
+
 function attendanceMonthStatus(){
   const select=document.getElementById('attendancePdfResident'),button=document.getElementById('exportAttendancePdf'),status=document.getElementById('attendancePdfStatus');
   button.disabled=true;
   if(attendanceMonthlyBusy)return;
   if(!attendanceMonthlyData){status.textContent='Escolha o mês e atualize a consulta.';return;}
-  if(!select.value){status.textContent='Selecione o residente para emitir a ficha mensal.';return;}
+  const year=document.getElementById('attendancePdfYear').value;
+  const eligible=attendanceMonthResidentsForYear();
+  const ambiguidade=attendanceMonthlyData.cadastrosAmbiguos?' Cadastros ambíguos foram excluídos; procure a coordenação.':'';
+  if(!attendanceMonthlyData.residentes.length){status.textContent='Nenhum residente vinculado aos seus módulos atuais.'+ambiguidade;return;}
+  if(!year){status.textContent='Selecione o ano da residência.'+ambiguidade;return;}
+  if(!eligible.length){status.textContent='Nenhum residente dos seus módulos atuais neste ano.'+ambiguidade;return;}
+  if(!eligible.some(r=>r.id===select.value)){status.textContent='Selecione o residente para emitir a ficha mensal.'+ambiguidade;return;}
   try{
     const sheet=AttendancePDF.prepare(attendanceMonthlyData,select.value);
     status.textContent=sheet.records?sheet.totals.dias+' dia(s) com frequência salva no mês. O PDF será identificado pelo preceptor conectado.':'Não há frequência salva para este residente no mês selecionado.';
@@ -15,10 +36,10 @@ function attendanceMonthStatus(){
 
 async function loadAttendanceMonth(){
   if(attendanceMonthlyBusy)return;
-  const month=document.getElementById('attendancePdfMonth'),select=document.getElementById('attendancePdfResident'),status=document.getElementById('attendancePdfStatus');
+  const month=document.getElementById('attendancePdfMonth'),year=document.getElementById('attendancePdfYear'),select=document.getElementById('attendancePdfResident'),status=document.getElementById('attendancePdfStatus');
   if(!month.value)month.value=manausDate().slice(0,7);
   const request=++attendanceMonthlyRequest,previous=select.value;
-  attendanceMonthlyData=null;select.disabled=true;document.getElementById('exportAttendancePdf').disabled=true;
+  attendanceMonthlyData=null;year.disabled=true;select.disabled=true;document.getElementById('exportAttendancePdf').disabled=true;
   status.textContent='Consultando a frequência mensal salva…';
   try{
     AttendancePDF.monthInfo(month.value);
@@ -26,12 +47,8 @@ async function loadAttendanceMonth(){
     if(request!==attendanceMonthlyRequest)return;
     if(result.mes!==month.value||!Array.isArray(result.residentes)||!Array.isArray(result.registros))throw new Error('A consulta mensal retornou dados incompletos. Atualize novamente.');
     attendanceMonthlyData=result;
-    select.innerHTML='<option value="">Selecione o residente</option>'+result.residentes.map(r=>'<option value="'+escAttr(r.id)+'">'+esc(r.nome)+' · '+esc(r.ano)+' · '+esc(r.modulo)+'</option>').join('');
-    if(result.residentes.some(r=>r.id===previous))select.value=previous;
-    else if(result.residentes.length===1)select.value=result.residentes[0].id;
-    select.disabled=false;attendanceMonthStatus();
-    if(!result.residentes.length)status.textContent=result.cadastrosAmbiguos?'Há cadastros com o mesmo nome e ano. Solicite a revisão à coordenação.':'Nenhum residente vinculado aos seus módulos atuais.';
-    else if(result.cadastrosAmbiguos)status.textContent+=' Cadastros com nome e ano repetidos precisam de revisão e não foram incluídos.';
+    year.disabled=false;
+    renderAttendanceMonthResidents(previous);
   }catch(error){
     if(request!==attendanceMonthlyRequest)return;
     select.innerHTML='<option value="">Consulta indisponível</option>';status.textContent='Não foi possível carregar a frequência. '+error.message;
@@ -40,11 +57,11 @@ async function loadAttendanceMonth(){
 
 async function exportAttendancePdf(){
   if(attendanceMonthlyBusy)return;
-  const month=document.getElementById('attendancePdfMonth'),select=document.getElementById('attendancePdfResident'),button=document.getElementById('exportAttendancePdf'),status=document.getElementById('attendancePdfStatus');
+  const month=document.getElementById('attendancePdfMonth'),year=document.getElementById('attendancePdfYear'),select=document.getElementById('attendancePdfResident'),button=document.getElementById('exportAttendancePdf'),status=document.getElementById('attendancePdfStatus');
   const mes=month.value,residenteId=select.value;
-  if(!residenteId)return;
+  if(!residenteId||!year.value||!attendanceMonthResidentsForYear().some(r=>r.id===residenteId))return;
   const label=button.textContent;attendanceMonthlyBusy=true;
-  [month,select,button,document.getElementById('refreshAttendanceMonth')].forEach(el=>el.disabled=true);
+  [month,year,select,button,document.getElementById('refreshAttendanceMonth')].forEach(el=>el.disabled=true);
   status.textContent='Conferindo os registros salvos e gerando a ficha…';button.textContent='Gerando PDF…';
   try{
     if(!profile||profile.papel!=='preceptor')throw new Error('Entre novamente com a conta do preceptor.');
@@ -66,5 +83,5 @@ async function exportAttendancePdf(){
     status.textContent=publicationError?'PDF gerado. Cópia pendente para o residente e a supervisão. '+publicationError+' Emita novamente para tentar disponibilizar a cópia.':'Ficha mensal emitida por '+result.preceptor.nome+' e disponível no portal do residente e na Supervisão do ADM.';
     toast(publicationError?'PDF gerado; cópia pendente nos portais.':'Ficha disponível para o residente e a supervisão.',!!publicationError);
   }catch(error){status.textContent='Não foi possível emitir a ficha. '+error.message;toast(error.message,true);}
-  finally{attendanceMonthlyBusy=false;button.textContent=label;[month,select,button,document.getElementById('refreshAttendanceMonth')].forEach(el=>el.disabled=false);}
+  finally{attendanceMonthlyBusy=false;button.textContent=label;[month,year,document.getElementById('refreshAttendanceMonth')].forEach(el=>el.disabled=false);select.disabled=!attendanceMonthResidentsForYear().length;button.disabled=!attendanceMonthResidentsForYear().some(r=>r.id===select.value);}
 }
