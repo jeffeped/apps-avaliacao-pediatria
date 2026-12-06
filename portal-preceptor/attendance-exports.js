@@ -27,8 +27,8 @@ function attendanceMonthStatus(){
   if(!year){status.textContent='Selecione o ano da residência.'+ambiguidade;return;}
   if(!eligible.length){status.textContent='Nenhum residente disponível neste ano.'+ambiguidade;return;}
   if(!eligible.some(r=>r.id===select.value)){status.textContent='Selecione o residente para emitir a ficha mensal.'+ambiguidade;return;}
-  if(attendanceMonthlyData.escopo==='supervisao'){
-    status.textContent='A ficha da supervisão consulta os registros salvos de todos os módulos do residente selecionado.'+ambiguidade;
+  if(attendanceMonthlyData.escopo==='todos-modulos'){
+    status.textContent='A ficha consulta os registros salvos de todos os módulos do residente selecionado.'+ambiguidade;
     button.disabled=false;return;
   }
   try{
@@ -47,7 +47,7 @@ async function loadAttendanceMonth(){
   status.textContent='Consultando a frequência mensal salva…';
   try{
     AttendancePDF.monthInfo(month.value);
-    const result=await api('frequencia_mensal_preceptor',{mes:month.value,seletor:'frequencia-coordenacao-v1'});
+    const result=await api('frequencia_mensal_preceptor',{mes:month.value,seletor:'frequencia-cadastro-v1'});
     if(request!==attendanceMonthlyRequest)return;
     if(result.mes!==month.value||!Array.isArray(result.residentes)||!Array.isArray(result.registros))throw new Error('A consulta mensal retornou dados incompletos. Atualize novamente.');
     attendanceMonthlyData=result;
@@ -70,7 +70,7 @@ async function exportAttendancePdf(){
   try{
     if(!profile||profile.papel!=='preceptor')throw new Error('Entre novamente com a conta do preceptor.');
     // Reconsulta no momento da emissão: alterações ainda não salvas na grade não entram no documento.
-    const result=await api('frequencia_mensal_preceptor',{mes,residenteId,seletor:'frequencia-coordenacao-v1'});
+    const result=await api('frequencia_mensal_preceptor',{mes,residenteId,seletor:'frequencia-cadastro-v1'});
     if(result.mes!==mes||result.preceptor?.email!==profile.email)throw new Error('A identificação da emissão mudou. Entre novamente no portal.');
     if(!AttendancePDF.prepare(result,residenteId).records)throw new Error('Não há frequência salva para este residente no mês selecionado.');
     const response=await fetch('./assets/uea-logo-verde.pdf');if(!response.ok)throw new Error('Não foi possível carregar a logo da UEA.');
@@ -81,7 +81,7 @@ async function exportAttendancePdf(){
     status.textContent='Disponibilizando a cópia ao residente e à supervisão…';
     try{
       const pdfBase64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(new Error('Não foi possível preparar a cópia.'));reader.readAsDataURL(new Blob([bytes],{type:'application/pdf'}));});
-      const saved=await api('publicar_frequencia_preceptor',{mes,residenteId,seletor:'frequencia-coordenacao-v1',referencia:result.referencia,pdfBase64},controller.signal);
+      const saved=await api('publicar_frequencia_preceptor',{mes,residenteId,seletor:'frequencia-cadastro-v1',referencia:result.referencia,pdfBase64},controller.signal);
       if(!saved.disponivel)throw new Error('O serviço não confirmou a disponibilização da cópia.');
     }catch(error){publicationError=error.name==='AbortError'?'O serviço demorou para confirmar a cópia.':error.message;}finally{clearTimeout(timeout);}
     const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})),link=document.createElement('a');link.href=url;link.download='frequencia-'+name+'-'+mes+'.pdf';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
