@@ -8,7 +8,7 @@
   const by=id=>document.getElementById('fe-'+id);
   const text=id=>by(id).value.trim();
   const hoje=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Manaus',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-  let api, lista=[], preceptor=null, boot=0, hist=0, inicializado=false, tentativa=null, salvando=false;
+  let api, lista=[], preceptor=null, boot=0, hist=0, anoReq=0, inicializado=false, tentativa=null, salvando=false;
   const option=(s,v,t)=>s.add(new Option(t,v));
   const visible=(id,yes)=>{const x=by(id);x.classList.toggle('hide',!yes);if(x.tagName==='FIELDSET')x.disabled=!yes;};
   function situacao(){const s=text('situacao');visible('observada',s==='observada');visible('pacto-area',s==='observada');visible('ausente',s!==''&&s!=='observada');}
@@ -20,32 +20,61 @@
     const img=new Image();img.alt='Universidade do Estado do Amazonas';img.width=105;img.src=logoUEA;by('logo').append(img);
     by('epa').addEventListener('change',()=>{by('descricao').textContent=epas[Number(text('epa'))-1]?.[1]||'';});
     by('situacao').addEventListener('change',situacao);
-    by('res').addEventListener('change',()=>{const r=lista.find(x=>x.id===text('res'));by('modulo').textContent=r?r.ano+' · '+r.modulo:'';historico();});
+    by('ano').addEventListener('change',()=>listarAno());
+    by('res').addEventListener('change',()=>{by('salvar').disabled=!text('res');historico();});
+    by('salvar').disabled=true;
     by('form').addEventListener('submit',salvar);
   }
   async function abrir(call){
-    if(salvando)return; api=call;init();const generation=++boot;
-    if(!salvando){by('status').textContent='Consultando quais residentes você pode avaliar…';visible('form',false);}
+    if(salvando)return; api=call;init();const generation=++boot;++anoReq;++hist;by('historico').textContent='Selecione um residente.';
+    if(!salvando){by('status').textContent='Confirmando o acesso do preceptor…';visible('form',false);}
     try{
-      const r=await api('ficha_epa_preceptor',{acao:'preparar'});
+      const r=await api('ficha_epa_preceptor',{acao:'preparar',seletor:'ano-v1'});
       if(generation!==boot)return;
-      if(r.catalogo!==CATALOGO)throw new Error('O catálogo ainda não foi habilitado nesta versão.');
+      if(r.catalogo!==CATALOGO||r.seletor!=='ano-v1')throw new Error('O catálogo ainda não foi habilitado nesta versão.');
       preceptor=r.preceptor || null;
-      const escolhido=text('res');lista=Array.isArray(r.residentes)?r.residentes:[];
-      by('res').replaceChildren(new Option('Selecione',''));
-      lista.forEach(x=>option(by('res'),x.id,x.nome+' · '+x.ano));
-      if(lista.some(x=>x.id===escolhido))by('res').value=escolhido;
-      by('res').dispatchEvent(new Event('change'));
-      visible('form',lista.length>0);
-      by('status').textContent=lista.length?'Escolha um residente dos seus módulos atuais.':'Nenhum residente vinculado a seus módulos atuais.';
+      const moduloAnterior=text('modulo');
+      const modulos=Array.isArray(r.modulos)?r.modulos:[];
+      by('modulo').replaceChildren(new Option('Selecione',''));
+      modulos.forEach(m=>option(by('modulo'),m,m));
+      option(by('modulo'),'__outro__','Outro cenário');
+      if(modulos.includes(moduloAnterior)||moduloAnterior==='__outro__')by('modulo').value=moduloAnterior;
+      else if(modulos.length===1)by('modulo').value=modulos[0];
+      else if(!modulos.length)by('modulo').value='__outro__';
+      visible('form',true);
+      by('status').textContent='Escolha o ano e depois o residente observado.';
+      await listarAno(text('res'));
     }catch(e){if(generation!==boot)return;visible('form',false);by('status').textContent='A ficha não pôde ser habilitada. Confira a sessão ou consulte a supervisão.';}
+  }
+  async function listarAno(escolhido=''){
+    const sel=by('res'), aviso=by('lista-status'), ano=text('ano'), gen=++anoReq;
+    lista=[];sel.disabled=true;by('salvar').disabled=true;
+    sel.replaceChildren(new Option(ano?'Carregando…':'Escolha o ano primeiro',''));
+    aviso.textContent='';historico();
+    if(!ano)return;
+    try{
+      const r=await api('ficha_epa_preceptor',{acao:'residentes',seletor:'ano-v1',ano});
+      if(gen!==anoReq)return;
+      if(r.ano!==ano)throw new Error('Ano não confirmado.');
+      lista=Array.isArray(r.residentes)?r.residentes:[];
+      sel.replaceChildren(new Option(lista.length?'Selecione o residente':'Nenhum residente cadastrado neste ano',''));
+      lista.forEach(x=>option(sel,x.id,x.nome));
+      sel.disabled=!lista.length;
+      if(lista.some(x=>x.id===escolhido))sel.value=escolhido;
+      by('salvar').disabled=!sel.value;
+      if(sel.value)historico();
+    }catch(e){
+      if(gen!==anoReq)return;
+      sel.replaceChildren(new Option('Lista indisponível',''));
+      aviso.textContent='Não foi possível carregar o ano. Selecione-o novamente ou reabra a ficha.';
+    }
   }
   async function historico(){
     const gen=++hist, id=text('res'), box=by('historico');
     box.textContent=id?'Carregando…':'Selecione um residente.';
-    if(!id)return;
+    if(!id||!lista.some(x=>x.id===id))return;
     try{
-      const r=await api('ficha_epa_preceptor',{acao:'historico',residenteId:id});
+      const r=await api('ficha_epa_preceptor',{acao:'historico',seletor:'ano-v1',ano:text('ano'),residenteId:id});
       if(gen!==hist)return;box.replaceChildren();
       if(!r.registros?.length){box.textContent='Nenhuma observação sua para este residente.';return;}
       r.registros.forEach(x=>{
@@ -69,7 +98,8 @@
   async function salvar(event) {
     event.preventDefault();if(salvando)return;
     const sit=text('situacao'), obs=sit==='observada';
-    const dados={acao:'salvar',residenteId:text('res'),data:text('data'),tipo:text('tipo'),epa:text('epa'),catalogo:CATALOGO,contexto:text('contexto'),situacao:sit,observacao:obs?text('obs'):'',nivel:obs?text('nivel'):'',feedback:obs?text('feedback'):'',pacto:obs?text('pacto'):'',reobservar:obs?text('rever'):'',ciencia:obs&&by('ciencia').checked,motivo:obs?'':text('motivo')};
+    const dados={acao:'salvar',seletor:'ano-v1',ano:text('ano'),modulo:text('modulo'),residenteId:text('res'),data:text('data'),tipo:text('tipo'),epa:text('epa'),catalogo:CATALOGO,contexto:text('contexto'),situacao:sit,observacao:obs?text('obs'):'',nivel:obs?text('nivel'):'',feedback:obs?text('feedback'):'',pacto:obs?text('pacto'):'',reobservar:obs?text('rever'):'',ciencia:obs&&by('ciencia').checked,motivo:obs?'':text('motivo')};
+    if(!lista.some(x=>x.id===dados.residenteId)||!dados.modulo)return;
     const key=JSON.stringify(dados);
     if(!tentativa || tentativa.key!==key)tentativa={key,id:crypto.randomUUID()};
     const feedback=by('retorno'), controls=[...by('form').elements].map(el=>[el,el.disabled]);
