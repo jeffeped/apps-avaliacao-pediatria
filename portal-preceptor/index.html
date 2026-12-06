@@ -15,7 +15,7 @@
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="vendor/pdf-lib.min.js" defer></script>
   <script src="evaluation-pdf.js" defer></script>
-  <script src="evaluation-exports.js" defer></script>
+  <script src="evaluation-exports.js?v=19" defer></script>
   <script src="attendance-pdf.js" defer></script>
   <script src="attendance-exports.js?v=17" defer></script>
   <script src="epa-piloto.js?v=16" defer></script>
@@ -90,7 +90,7 @@
     .apc-intro{background:var(--blue-soft);border-left:5px solid var(--blue);color:#334d63;font-size:14px;line-height:1.55}.apc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.apc-card{margin:0;border-top:5px solid var(--green)}.apc-card:nth-child(2n){border-top-color:var(--blue)}.apc-card h3{font-size:16px;line-height:1.4;color:var(--blue);margin-bottom:9px}.apc-card p{font-size:13px;line-height:1.5;color:#43546a;margin-bottom:0}.apc-tag{display:inline-block;background:var(--green-soft);color:var(--green-dark);border-radius:99px;padding:6px 10px;margin-top:12px;font-size:12px;font-weight:800}
     .schedule-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.schedule-person{border:1px solid var(--line);border-radius:13px;padding:14px;background:#fff}.schedule-person h3{color:var(--blue);margin-bottom:6px}.schedule-person p{font-size:13px;line-height:1.5;margin:3px 0}.schedule-person small{color:var(--muted)}.schedule-filters{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}.schedule-list{display:grid;gap:10px}.schedule-row{display:grid;grid-template-columns:1.1fr 1.2fr 1fr 1fr;gap:12px;border-bottom:1px solid var(--line);padding:12px 0;font-size:13px;line-height:1.4}.schedule-row:last-child{border-bottom:0}.schedule-row b{display:block;color:var(--blue)}
     .location-note{background:var(--blue-soft);border-left:5px solid var(--blue);font-size:13px;line-height:1.5;color:#334d63}.location-summary{font-size:13px;line-height:1.55;background:#f8fafb;border:1px solid var(--line);border-radius:11px;padding:13px;margin-top:14px}.location-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.location-actions button{width:auto;margin:0}.location-actions .secondary{background:#fff;color:var(--blue);border:1px solid var(--blue)}
-    .evaluation-export-filters{display:grid;grid-template-columns:1fr 1.5fr;gap:12px;margin:16px 0}.attendance-export-filters{grid-template-columns:1fr 1fr 1.5fr}.evaluation-export-actions{display:flex;gap:10px;flex-wrap:wrap}.evaluation-export-status{margin:12px 0 0}.evaluation-export-refresh{border:1px solid var(--line);background:#fff;color:var(--blue);border-radius:10px;padding:10px 14px;font-weight:700}
+    .evaluation-export-filters{display:grid;grid-template-columns:1fr 1.5fr;gap:12px;margin:16px 0}.attendance-export-filters,.three-export-filters{grid-template-columns:1fr 1fr 1.5fr}.evaluation-export-actions{display:flex;gap:10px;flex-wrap:wrap}.evaluation-export-status{margin:12px 0 0}.evaluation-export-refresh{border:1px solid var(--line);background:#fff;color:var(--blue);border-radius:10px;padding:10px 14px;font-weight:700}
     @media(max-width:600px){.evaluation-export-filters{grid-template-columns:1fr}.evaluation-export-actions button{width:100%}}
     footer{text-align:center;color:var(--muted);font-size:12px;padding:5px 20px 25px}
     .toast{position:fixed;right:22px;bottom:22px;z-index:20;background:var(--ink);color:#fff;border-radius:11px;padding:12px 16px;font-size:13px;box-shadow:0 10px 30px #1522383b;transform:translateY(25px);opacity:0;pointer-events:none;transition:.2s}.toast.show{transform:none;opacity:1}.toast.error-toast{background:var(--red)}
@@ -197,14 +197,15 @@
 
     <section id="view-avaliacao" class="content view hide">
       <div class="card hero"><div class="hero-copy"><div class="eyebrow">Avaliação formativa</div><h2>Avaliar residente</h2><p class="muted">Registro restrito aos residentes vinculados aos seus módulos.</p></div></div>
-      <div class="card"><div class="field"><label for="evalResident">Residente</label><select id="evalResident"><option value="">Carregando residentes…</option></select></div><div class="field"><label for="evalPeriod">Período</label><input id="evalPeriod" placeholder="Ex.: 1º módulo / agosto de 2026"></div><div class="field"><label for="evalDate">Data</label><input id="evalDate" type="date"></div></div>
+      <div class="card"><div class="field"><label for="evalYear">Ano da residência</label><select id="evalYear" onchange="renderEvaluationResidents()" disabled><option value="">Selecione o ano</option><option value="R1">R1</option><option value="R2">R2</option><option value="R3">R3</option></select></div><div class="field"><label for="evalResident">Residente</label><select id="evalResident" onchange="updateEvaluationResidentStatus()" disabled><option value="">Escolha o ano primeiro</option></select><small id="evalResidentStatus" class="muted" role="status"></small></div><div class="field"><label for="evalPeriod">Período</label><input id="evalPeriod" placeholder="Ex.: 1º módulo / agosto de 2026"></div><div class="field"><label for="evalDate">Data</label><input id="evalDate" type="date"></div></div>
       <div class="card"><div id="evaluationItems"></div></div>
-      <div class="card"><div class="final-score"><div><div class="metric-label">Média final</div><div class="muted" id="evalConcept">—</div></div><b id="evalFinal">—</b></div><div class="field" style="margin-top:16px"><label for="evalObs">Observações do preceptor</label><textarea id="evalObs" maxlength="300" aria-describedby="evalObsHint" placeholder="Comentário breve: pontos fortes e oportunidades de melhoria (até 300 caracteres)."></textarea><div id="evalObsHint" class="muted">Até 300 caracteres, para manter a ficha em uma página A4.</div></div><button id="saveEvaluation" class="submit" onclick="saveEvaluation()">Salvar avaliação</button></div>
+      <div class="card"><div class="final-score"><div><div class="metric-label">Média final</div><div class="muted" id="evalConcept">—</div></div><b id="evalFinal">—</b></div><div class="field" style="margin-top:16px"><label for="evalObs">Observações do preceptor</label><textarea id="evalObs" maxlength="300" aria-describedby="evalObsHint" placeholder="Comentário breve: pontos fortes e oportunidades de melhoria (até 300 caracteres)."></textarea><div id="evalObsHint" class="muted">Até 300 caracteres, para manter a ficha em uma página A4.</div></div><button id="saveEvaluation" class="submit" onclick="saveEvaluation()" disabled>Salvar avaliação</button></div>
       <div class="card">
         <h2>Exportar avaliações salvas</h2>
         <p class="muted">Baixe suas avaliações em CSV para abrir no Excel ou em PDF. Ao emitir o PDF, seu nome e e-mail identificam a ficha, e uma cópia fica disponível no portal do respectivo residente. Salve a avaliação acima para incluí-la na exportação.</p>
-        <div class="evaluation-export-filters">
-          <div class="field"><label for="exportEvalResident">Residente</label><select id="exportEvalResident" onchange="renderExportEvaluationOptions()" disabled><option value="">Todos os residentes</option></select></div>
+        <div class="evaluation-export-filters three-export-filters">
+          <div class="field"><label for="exportEvalYear">Ano da avaliação</label><select id="exportEvalYear" onchange="renderExportResidentOptions()" disabled><option value="">Todos os anos</option><option value="R1">R1</option><option value="R2">R2</option><option value="R3">R3</option></select></div>
+          <div class="field"><label for="exportEvalResident">Residente</label><select id="exportEvalResident" onchange="renderExportEvaluationOptions()" disabled><option value="">Escolha um ano ou exporte todos</option></select></div>
           <div class="field"><label for="exportEvaluation">Avaliação</label><select id="exportEvaluation" onchange="updateEvaluationExportStatus()" disabled><option value="">Todas as avaliações</option></select></div>
         </div>
         <div class="evaluation-export-actions">
@@ -289,7 +290,7 @@ const API='https://script.google.com/macros/s/AKfycbwmswGhzjFwkQEo_laOjSbrEtdVZc
 let token='',profile=null,selected={},currentView='apcs',tasksLoaded=false;
 let pointCatalog={anos:[],residentes:[]},pointJourneys=[];
 let attendanceResidents=[],attendanceRecords={},attendanceWeekStart='';
-let evaluationResidents=[],evaluationScores=[7,7,7,7,7,7,7,7,7];
+let evaluationResidents=[],evaluationRosterLoading=false,evaluationSaving=false,evaluationScores=[7,7,7,7,7,7,7,7,7];
 let moduleLocations=[],locationAssignments=[];
 const EVALUATION_ITEMS=[['Conhecimentos','Apreendeu os pressupostos teóricos relacionados à prática profissional','conhecimentos'],['Habilidades','Realizou com segurança procedimentos de prevenção, diagnóstico e tratamento nas práticas clínicas e/ou cirúrgicas','habilidades'],['Atitudes','Foi pontual, assíduo e cumpriu o horário destinado às atividades da residência','atitudes'],['Atitudes','Identificou problemas e propôs soluções para o bom funcionamento do setor','atitudes'],['Atitudes','Esteve disponível para executar atividades e procedimentos conforme a necessidade dos pacientes','atitudes'],['Atitudes','Relacionou-se com o paciente de forma cordial e respeitosa, explicando as condutas adotadas','atitudes'],['Atitudes','Relacionou-se com os preceptores e demais profissionais com cordialidade e respeito','atitudes'],['Atitudes','Relacionou-se com os outros residentes de forma cordial, respeitando as diferenças individuais','atitudes'],['Atitudes','Sessão anátomo-clínica: participação e desempenho','atitudes']];
 
@@ -371,8 +372,37 @@ function renderEvaluation(){const groups=['Conhecimentos','Habilidades','Atitude
 function setEvaluationScore(i,v){evaluationScores[i]=Number(v);document.getElementById('evalScore'+i).textContent=v;updateEvaluationSummary()}
 function evaluationDomains(){const avg=k=>{const a=EVALUATION_ITEMS.map((x,i)=>x[2]===k?evaluationScores[i]:null).filter(x=>x!==null);return a.reduce((s,x)=>s+x,0)/a.length};return{conhecimentos:avg('conhecimentos'),habilidades:avg('habilidades'),atitudes:avg('atitudes')}}
 function updateEvaluationSummary(){const d=evaluationDomains(),f=(d.conhecimentos+d.habilidades+d.atitudes)/3;document.getElementById('evalFinal').textContent=f.toFixed(1);document.getElementById('evalConcept').textContent=f>=9?'Ótimo':f>=7?'Bom':f>=5?'Regular':'Insatisfatório'}
-async function loadEvaluationResidents(){if(evaluationResidents.length)return;try{const r=await api('residentes_preceptor');evaluationResidents=r.residentes||[];document.getElementById('evalResident').innerHTML='<option value="">Selecione o residente</option>'+evaluationResidents.map(x=>'<option value="'+escAttr(x.id)+'">'+esc(x.nome)+' · '+esc(x.ano)+' · '+esc(x.modulo)+'</option>').join('')}catch(e){toast(e.message,true)}}
-async function saveEvaluation(){if(document.getElementById('evalObs').value.trim().length>300){toast('Use um comentário breve, com até 300 caracteres.',true);return}const residenteId=document.getElementById('evalResident').value,periodo=document.getElementById('evalPeriod').value.trim();if(!residenteId||!periodo){toast('Selecione o residente e informe o período.',true);return}const itens=EVALUATION_ITEMS.map((item,i)=>({codigo:'I'+String(i+1).padStart(2,'0'),dominio:item[2],texto:item[1],escore:evaluationScores[i]}));const b=document.getElementById('saveEvaluation'),txt=b.textContent;b.disabled=true;b.textContent='Salvando…';try{await api('avaliacao_preceptor',{residenteId,periodo,data:document.getElementById('evalDate').value,dominios:evaluationDomains(),itens,obs:document.getElementById('evalObs').value.trim()});toast('Avaliação registrada com sucesso.');document.getElementById('evalPeriod').value='';document.getElementById('evalObs').value='';evaluationScores=[7,7,7,7,7,7,7,7,7];renderEvaluation();await loadEvaluationExports()}catch(e){toast(e.message,true)}finally{b.disabled=false;b.textContent=txt}}
+function evaluationRosterForYear(){
+  const year=document.getElementById('evalYear').value;
+  return year?evaluationResidents.filter(r=>String(r.ano||'').trim().toUpperCase()===year):[];
+}
+function updateEvaluationResidentStatus(){
+  const year=document.getElementById('evalYear'),select=document.getElementById('evalResident'),eligible=evaluationRosterForYear();
+  year.disabled=evaluationRosterLoading||evaluationSaving||!evaluationResidents.length;
+  select.disabled=evaluationRosterLoading||evaluationSaving||!eligible.length;
+  document.getElementById('saveEvaluation').disabled=evaluationSaving||!eligible.some(r=>r.id===select.value);
+}
+function renderEvaluationResidents(){
+  const year=document.getElementById('evalYear').value,select=document.getElementById('evalResident'),eligible=evaluationRosterForYear();
+  const placeholder=year?(eligible.length?'Selecione o residente':'Nenhum residente vinculado neste ano'):'Escolha o ano primeiro';
+  select.innerHTML='<option value="">'+placeholder+'</option>'+eligible.map(r=>'<option value="'+escAttr(r.id)+'">'+esc(r.nome)+' · '+esc(r.modulo)+'</option>').join('');
+  document.getElementById('evalResidentStatus').textContent=year&&!eligible.length?'Nenhum residente dos seus módulos atuais neste ano.':'';
+  updateEvaluationResidentStatus();
+}
+async function loadEvaluationResidents(){
+  if(evaluationResidents.length||evaluationRosterLoading)return;
+  const status=document.getElementById('evalResidentStatus');
+  evaluationRosterLoading=true;updateEvaluationResidentStatus();
+  status.textContent='Consultando os residentes dos seus módulos…';
+  try{
+    const r=await api('residentes_preceptor');
+    evaluationResidents=Array.isArray(r.residentes)?r.residentes:[];
+    renderEvaluationResidents();
+    if(!evaluationResidents.length)status.textContent='Nenhum residente vinculado aos seus módulos atuais.';
+  }catch(e){status.textContent='Não foi possível carregar a lista. Reabra esta aba para tentar novamente.';}
+  finally{evaluationRosterLoading=false;updateEvaluationResidentStatus();}
+}
+async function saveEvaluation(){if(evaluationSaving)return;if(document.getElementById('evalObs').value.trim().length>300){toast('Use um comentário breve, com até 300 caracteres.',true);return}const residenteId=document.getElementById('evalResident').value,periodo=document.getElementById('evalPeriod').value.trim();if(!evaluationRosterForYear().some(r=>r.id===residenteId)||!periodo){toast('Selecione o ano e o residente e informe o período.',true);return}const itens=EVALUATION_ITEMS.map((item,i)=>({codigo:'I'+String(i+1).padStart(2,'0'),dominio:item[2],texto:item[1],escore:evaluationScores[i]}));const b=document.getElementById('saveEvaluation'),txt=b.textContent;evaluationSaving=true;updateEvaluationResidentStatus();b.textContent='Salvando…';try{await api('avaliacao_preceptor',{residenteId,periodo,data:document.getElementById('evalDate').value,dominios:evaluationDomains(),itens,obs:document.getElementById('evalObs').value.trim()});toast('Avaliação registrada com sucesso.');document.getElementById('evalPeriod').value='';document.getElementById('evalObs').value='';evaluationScores=[7,7,7,7,7,7,7,7,7];renderEvaluation();await loadEvaluationExports()}catch(e){toast(e.message,true)}finally{evaluationSaving=false;b.textContent=txt;updateEvaluationResidentStatus()}}
 
 function manausDate(){
   const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Manaus',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
