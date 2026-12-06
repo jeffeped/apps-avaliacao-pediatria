@@ -1,6 +1,8 @@
 let savedEvaluations = [], evaluationExportsLoading = false, evaluationPdfBusy = false;
 let evaluationExportsRequest = 0;
 const evaluationResidentKey = evaluation => JSON.stringify([evaluation.residente, evaluation.ano]);
+const evaluationExportYear = evaluation => String(evaluation.ano||'').trim().toUpperCase();
+function evaluationMatchesExportYear(a){const year=document.getElementById('exportEvalYear').value;return !year||evaluationExportYear(a)===year;}
 
 async function loadEvaluationExports() {
   const request = ++evaluationExportsRequest;
@@ -13,14 +15,9 @@ async function loadEvaluationExports() {
     const result = await api('exportacoes_preceptor');
     if (request !== evaluationExportsRequest) return;
     savedEvaluations = (result.avaliacoes || []).filter(Boolean);
-    const residents = new Map(savedEvaluations.map(a => [evaluationResidentKey(a), a]));
-    residentSelect.innerHTML = '<option value="">Todos os residentes</option>' +
-      Array.from(residents).sort((a,b) => a[1].residente.localeCompare(b[1].residente, 'pt-BR'))
-        .map(([key,a]) => '<option value="'+escAttr(key)+'">'+esc(a.residente)+' · '+esc(a.ano)+'</option>').join('');
-    residentSelect.value = residents.has(resident) ? resident : '';
     evaluationExportsLoading = false;
-    // A posição na lista pode mudar após salvar; a seleção individual é reiniciada.
-    renderExportEvaluationOptions();
+    // Uma avaliação individual é desmarcada ao atualizar a lista.
+    renderExportResidentOptions(resident);
   } catch (error) {
     if (request !== evaluationExportsRequest) return;
     evaluationExportsLoading = false;
@@ -29,10 +26,21 @@ async function loadEvaluationExports() {
   }
 }
 
+function renderExportResidentOptions(previous='') {
+  const select=document.getElementById('exportEvalResident'),year=document.getElementById('exportEvalYear').value;
+  const residents=new Map((year?savedEvaluations.filter(evaluationMatchesExportYear):[]).map(a=>[evaluationResidentKey(a),a]));
+  const placeholder=!year?'Escolha um ano ou exporte todos':residents.size?'Todos os residentes deste ano':'Nenhuma avaliação neste ano';
+  select.innerHTML='<option value="">'+placeholder+'</option>'+Array.from(residents)
+    .sort((a,b)=>a[1].residente.localeCompare(b[1].residente,'pt-BR'))
+    .map(([key,a])=>'<option value="'+escAttr(key)+'">'+esc(a.residente)+'</option>').join('');
+  select.value=residents.has(previous)?previous:'';
+  renderExportEvaluationOptions();
+}
+
 function renderExportEvaluationOptions() {
   const resident = document.getElementById('exportEvalResident').value;
   document.getElementById('exportEvaluation').innerHTML = '<option value="">Todas as avaliações</option>' +
-    savedEvaluations.map((a,index) => resident && evaluationResidentKey(a) !== resident ? '' :
+    savedEvaluations.map((a,index) => !evaluationMatchesExportYear(a) || (resident && evaluationResidentKey(a) !== resident) ? '' :
       '<option value="'+index+'">'+esc([EvaluationPDF.date(a.data), a.residente, a.periodo, a.modulo].filter(Boolean).join(' · '))+'</option>').join('');
   updateEvaluationExportStatus();
 }
@@ -40,14 +48,17 @@ function renderExportEvaluationOptions() {
 function selectedExportEvaluations() {
   const resident = document.getElementById('exportEvalResident').value;
   const selected = document.getElementById('exportEvaluation').value;
-  return savedEvaluations.filter((a,index) => (!resident || evaluationResidentKey(a) === resident) && (selected === '' || String(index) === selected));
+  return savedEvaluations.filter((a,index) => evaluationMatchesExportYear(a) && (!resident || evaluationResidentKey(a) === resident) && (selected === '' || String(index) === selected));
 }
 
 function updateEvaluationExportStatus() {
   const count = selectedExportEvaluations().length;
   const busy = evaluationExportsLoading || evaluationPdfBusy;
   ['exportEvaluationsCsv','exportEvaluationsPdf'].forEach(id => document.getElementById(id).disabled = busy || !count);
-  ['exportEvalResident','exportEvaluation'].forEach(id => document.getElementById(id).disabled = busy || !savedEvaluations.length);
+  const year=document.getElementById('exportEvalYear'),hasYearRecords=savedEvaluations.some(evaluationMatchesExportYear);
+  year.disabled=busy||!savedEvaluations.length;
+  document.getElementById('exportEvalResident').disabled=busy||!year.value||!hasYearRecords;
+  document.getElementById('exportEvaluation').disabled=busy||!hasYearRecords;
   document.getElementById('refreshEvaluationExports').disabled = busy;
   document.getElementById('evaluationExportStatus').textContent = evaluationExportsLoading ? 'Carregando avaliações salvas…' :
     evaluationPdfBusy ? 'Preparando as fichas em PDF…' : !savedEvaluations.length ? 'Você ainda não tem avaliações salvas para exportar.' :
