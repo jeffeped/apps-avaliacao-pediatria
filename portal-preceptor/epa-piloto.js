@@ -155,5 +155,14 @@
     const a=document.createElement('a');a.href=href;a.download='ResidPed_EPA_'+reg.epa+'_'+reg.data+'_'+reg.id.slice(0,8)+'.pdf';
     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),1000);
   }
-  window.residPedFichaEpa={abrir};
+  function renderCatalogo(box){
+    box.replaceChildren();
+    epas.forEach(([titulo,descricao],i)=>{
+      const card=document.createElement('article');card.className='card apc-card';
+      const label=document.createElement('h3');label.textContent='EPA '+String(i+1).padStart(2,'0')+' · '+titulo;
+      const resumo=document.createElement('p');resumo.textContent=descricao;
+      card.append(label,resumo);box.append(card);
+    });
+  }
+  window.residPedFichaEpa={abrir,renderCatalogo};
 })();
