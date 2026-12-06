@@ -21,7 +21,7 @@
       if(record.residenteId!==residenteId)continue;
       const row=byDate.get(record.data);
       if(!row)throw new Error('Há um registro fora do mês ou com data inválida. Atualize a consulta.');
-      if(data.escopo!=='supervisao'&&normalize(record.modulo)!==normalize(resident.modulo))throw new Error('O módulo de um registro diverge do residente selecionado.');
+      if(data.escopo!=='todos-modulos'&&normalize(record.modulo)!==normalize(resident.modulo))throw new Error('O módulo de um registro diverge do residente selecionado.');
       const slots=periods[normalize(record.periodo)],status=statuses[normalize(record.status)];
       if(!slots||!status)throw new Error('Revise o registro de '+record.data.split('-').reverse().join('/')+': período ou situação não reconhecidos.');
       for(const slot of slots){
