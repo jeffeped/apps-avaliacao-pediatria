@@ -18,7 +18,7 @@
   <script src="evaluation-exports.js" defer></script>
   <script src="attendance-pdf.js" defer></script>
   <script src="attendance-exports.js" defer></script>
-  <script src="epa-piloto.js?v=15" defer></script>
+  <script src="epa-piloto.js?v=16" defer></script>
   <style>
     :root{
       --green:#007a4d;--green-dark:#005e3b;--green-soft:#e8f5ef;
@@ -186,6 +186,7 @@
         </div>
         <div id="pointList" class="loading"><span class="spinner"></span>Consultando a planilha Pontos…</div>
       </div>
+    <footer>Os dados exibidos vêm da planilha Pontos. Não há rastreamento contínuo de localização.</footer>
     </section>
 
     <section id="view-frequencia" class="content view hide">
@@ -242,7 +243,9 @@
       <div class="card" id="fe-status" role="status" aria-live="polite">Consultando o acesso…</div>
       <form id="fe-form" class="hide">
         <div class="card"><h3>1. Identificar a observação</h3>
-          <div class="field"><label for="fe-res">Residente</label><select id="fe-res" required><option value="">Selecione</option></select><small id="fe-modulo" class="muted"></small></div>
+          <div class="field"><label for="fe-ano">Ano da residência</label><select id="fe-ano" required><option value="">Selecione o ano</option><option value="R1">R1</option><option value="R2">R2</option><option value="R3">R3</option></select></div>
+          <div class="field"><label for="fe-res">Residente</label><select id="fe-res" disabled required><option value="">Escolha o ano primeiro</option></select><small id="fe-lista-status" class="muted" role="status"></small></div>
+          <div class="field"><label for="fe-modulo">Módulo da observação</label><select id="fe-modulo" required><option value="">Selecione</option></select></div>
           <div class="field"><label for="fe-data">Data</label><input id="fe-data" type="date" required></div>
           <div class="field"><label for="fe-tipo">Tipo de situação</label><select id="fe-tipo" required><option value="">Selecione</option><option value="real">Atendimento real</option><option value="simulacao">Simulação</option></select></div>
           <div class="field"><label for="fe-epa">EPA da SBP</label><select id="fe-epa" required><option value="">Escolha uma das 14 EPAs</option></select><small id="fe-descricao" class="muted"></small></div>
@@ -275,7 +278,7 @@
       <div id="tasks" class="loading"><span class="spinner"></span>Verificando solicitações…</div>
       <button class="refresh" onclick="loadTasks()">↻ Atualizar validações</button>
     </section>
-    <footer>Os dados exibidos vêm da planilha Pontos. Não há rastreamento contínuo de localização.</footer>
+
   </main>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
