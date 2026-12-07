@@ -1,4 +1,4 @@
-const CACHE='portal-preceptor-v27';
+const CACHE='portal-preceptor-v28';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg','./vendor/pdf-lib.min.js','./evaluation-pdf.js','./evaluation-exports.js?v=19','./attendance-pdf.js?v=22','./attendance-exports.js?v=22','./assets/uea-logo-verde.pdf','./epa-piloto.js?v=16'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('portal-preceptor-')&&key!==CACHE).map(key=>caches.delete(key)))));self.clients.claim()});
