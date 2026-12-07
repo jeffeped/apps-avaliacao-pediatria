@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="PreceptorPed">
-  <meta name="residped-build" content="26">
+  <meta name="residped-build" content="27">
   <title>Portal do Preceptor — ResidPed UEA</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -214,11 +214,11 @@
       <div class="af-ref-hero"><h2>📅 Frequência</h2><p>Manhã e Tarde</p></div>
       <div class="card">
         <div id="afControls">
-          <div class="af-toolbar"><div class="af-switch" role="group" aria-label="Visualização da frequência"><button id="afWeek" type="button" class="secondary af-mode" aria-pressed="true" onclick="attendanceView('week')">Semana</button><button id="afDay" type="button" class="secondary af-mode" aria-pressed="false" onclick="attendanceView('day')">Dia / turnos</button></div></div><details class="af-filters"><summary>Filtrar por ano e residente</summary><div class="af-toolbar"><div class="field"><label for="afYear">Ano da residência</label><select id="afYear" onchange="loadAttendanceResidentOptions()"><option value="">Todos do módulo</option><option>R1</option><option>R2</option><option>R3</option></select></div><div class="field"><label for="afResident">Residente</label><select id="afResident" onchange="renderAttendance()" disabled><option value="">Escolha o ano primeiro</option></select><button id="afRosterRetry" type="button" class="secondary" onclick="loadAttendanceResidentOptions()" hidden>Tentar carregar nomes novamente</button></div></div></details>
+          <div class="af-toolbar"><div class="af-switch" role="group" aria-label="Visualização da frequência"><button id="afWeek" type="button" class="secondary af-mode" aria-pressed="true" onclick="attendanceView('week')">Semana</button><button id="afDay" type="button" class="secondary af-mode" aria-pressed="false" onclick="attendanceView('day')">Dia / turnos</button></div></div><details class="af-filters"><summary>Filtrar por ano e residente</summary><div class="af-toolbar"><div class="field"><label for="afYear">Ano da residência</label><select id="afYear" onchange="loadAttendanceResidentOptions()"><option value="">Todos do módulo</option><option>R1</option><option>R2</option><option>R3</option></select></div><div class="field"><label for="afResident">Residente</label><select id="afResident" onchange="loadAttendance()" disabled><option value="">Escolha o ano primeiro</option></select><button id="afRosterRetry" type="button" class="secondary" onclick="loadAttendanceResidentOptions()" hidden>Tentar carregar nomes novamente</button></div></div></details>
           <div class="af-ref-header"><b id="attendanceWeekLabel"></b><div class="af-nav"><button type="button" class="secondary" onclick="moveAttendance(-1)" aria-label="Período anterior">‹</button><button type="button" id="afCurrentPeriod" class="secondary" onclick="moveAttendance(0)">Atual</button><button type="button" class="secondary" onclick="moveAttendance(1)" aria-label="Próximo período">›</button></div></div>
           <label class="af-compact af-jump-date" for="afDate">Ir para data <input id="afDate" type="date" onchange="chooseAttendanceDay(this.value)"></label>
           <div id="afDaily" class="table-wrap af-day-wrap hide" tabindex="0" role="region" aria-label="Frequência diária por turno"><table class="attendance-table af-day-table"><thead><tr><th scope="col">Residente</th><th scope="col">Manhã</th><th scope="col">Tarde</th></tr></thead><tbody id="afDailyBody"></tbody></table></div>
-          <div id="afWeekly"><div class="table-wrap" tabindex="0" role="region" aria-label="Grade semanal de frequência"><table class="attendance-table af-week-table"><thead id="attendanceHead"></thead><tbody id="attendanceBody"></tbody></table></div><p class="af-compact">Toque na célula para marcar o dia. Se os turnos estiverem diferentes, a célula abre o detalhe. ○ Sem registro · ✓ Presente · × Falta · ◐ Turnos diferentes · * Não salvo.</p></div>
+          <div id="afWeekly"><div class="table-wrap" tabindex="0" role="region" aria-label="Grade semanal de frequência"><table class="attendance-table af-week-table"><thead id="attendanceHead"></thead><tbody id="attendanceBody"></tbody></table></div><p class="af-compact">Toque na célula para marcar o dia. Se os turnos estiverem diferentes, a célula abre o detalhe. ○ Sem registro · ✓ Presente · × Falta · ◐ Turnos diferentes · ! Conferir lançamento ou módulo · * Não salvo.</p></div>
           <div class="af-buttons"><button type="button" id="afBulk" class="secondary" onclick="markMissingAttendance('Manhã')">✓ Presença nas manhãs sem registro</button><button type="button" id="afBulkTarde" class="secondary" onclick="markMissingAttendance('Tarde')">✓ Presença nas tardes sem registro</button><button type="button" id="afUndo" class="secondary" onclick="undoAttendanceDraft()">Desfazer alterações</button></div>
         </div>
         <p id="afStatus" class="af-compact" role="status"></p>
@@ -324,7 +324,7 @@ const CLIENT_ID='439450410940-2teog3fo9flv2hvidgop73dtsuj4okp2.apps.googleuserco
 const API='https://script.google.com/macros/s/AKfycbwmswGhzjFwkQEo_laOjSbrEtdVZcXL4CcKj6jo-y7xFdYGSknDREDb-gGyYgZ_G_0D/exec';
 let token='',profile=null,selected={},currentView='frequencia',tasksLoaded=false;
 let pointCatalog={anos:[],residentes:[]},pointJourneys=[];
-let attendanceRosterRequest=0,attendanceRosterState='',attendanceYearRoster=[];
+let attendanceRosterRequest=0,attendanceRosterState='',attendanceYearRoster=[],attendanceScope=null;
 let attendanceResidents=[],attendanceRecords=Object.create(null),attendanceDraft=Object.create(null),attendanceWeekStart='',attendanceDay='',attendanceMode='week',attendanceLoadSeq=0,attendanceReady=false,attendanceBusy=false,attendanceError='';
 let evaluationResidents=[],evaluationRosterLoading=false,evaluationRosterRequest=0,evaluationModuleReady=false,evaluationSaving=false,evaluationScores=[7,7,7,7,7,7,7,7,7];
 let moduleLocations=[],locationAssignments=[];
@@ -426,7 +426,7 @@ async function loadAttendanceResidentOptions(){
   attendanceYearRoster=[];
   attendanceRosterState=year?'loading':'';
   select.innerHTML='<option value="">'+(year?'Carregando residentes…':'Escolha o ano primeiro')+'</option>';
-  select.disabled=true;retry.hidden=true;renderAttendance();
+  select.disabled=true;retry.hidden=true;if(attendanceWeekStart)loadAttendance();else renderAttendance();
   if(!year)return;
   try{
     const roster=await api('residentes_preceptor',{seletor:'avaliacao-ano-v1',ano:year});
@@ -452,7 +452,7 @@ function attendanceSelectionMessage(visible){
   if(attendanceRosterState==='error')return 'Não foi possível carregar os nomes. Tente novamente.';
   if(!attendanceYearRoster.length)return 'Nenhum residente cadastrado neste ano.';
   if(!af('afResident').value)return 'Selecione o residente.';
-  return visible.length?'':'Sem vínculo de lançamento neste módulo e nesta semana. A ficha mensal em PDF aceita residentes de outros módulos.';
+  return visible.length?'':'Não foi possível carregar a frequência desse residente para a semana.';
 }
 const afTurnos=['Manhã','Tarde'];
 function attendanceKey(r,d,t){return JSON.stringify([r,d,t])}
@@ -460,13 +460,17 @@ function attendanceSaved(k){return attendanceRecords[k]||''}
 function attendanceCurrent(k){return attendanceDraft[k]||attendanceSaved(k)}
 function attendanceDaysVisible(){return attendanceMode==='week'?weekDays(attendanceWeekStart):[attendanceDay]}
 async function loadAttendance(){
-  const requested=attendanceWeekStart,seq=++attendanceLoadSeq;
+  const requested=attendanceWeekStart,seq=++attendanceLoadSeq,ano=af('afYear').value,residenteId=af('afResident').value;
+  const end=weekDays(requested)[4];
+  const individual=!!(ano&&residenteId),seletor=individual?'lancamento-individual-v1':'lancamento-turnos-v1';
+  attendanceScope=null;
   attendanceReady=false;attendanceError='';attendanceRecords=Object.create(null);attendanceResidents=[];
   renderAttendance();
   try{
-    const r=await api('frequencia_preceptor',{acao:'listar',inicio:requested,fim:weekDays(requested)[4],seletor:'lancamento-turnos-v1'});
+    const r=await api('frequencia_preceptor',{acao:'listar',inicio:requested,fim:end,seletor,...(individual?{ano,residenteId}:{})});
     if(seq!==attendanceLoadSeq)return;
-    if(r.seletor!=='lancamento-turnos-v1'||!Array.isArray(r.residentes)||!Array.isArray(r.registros))throw Error('A consulta por turno não está disponível.');
+    if(r.seletor!==seletor||!Array.isArray(r.residentes)||!Array.isArray(r.registros)||individual&&(r.residentes.length!==1||r.residentes[0].id!==residenteId||!r.residentes[0].modulosPorData))throw Error('A consulta por turno não está disponível.');
+    attendanceScope={seletor,inicio:requested,fim:end,...(individual?{ano,residenteId}:{})};
     attendanceResidents=r.residentes;
     for(const x of r.registros){
       const p=String(x.periodo||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -490,7 +494,7 @@ function renderAttendanceOverview(visible,days,message){
   af('afOverview').innerHTML=message?'<p class="muted">'+esc(message)+'</p>':visible.map(r=>{
     const n=attendanceWeekTotals(r,days);
     const counts=n.P+n.A+n.T?'Presentes: '+n.P+' · Faltas: '+n.A+' · Atrasos: '+n.T:'Sem registros salvos';
-    return '<article class="af-overview-resident"><b>'+esc(r.nome)+'</b><div class="af-compact">'+esc(r.ano)+' · '+esc(r.modulo)+'</div><div class="af-compact">'+counts+(n.X?' · '+n.X+' divergente(s)':'')+'</div></article>';
+    return '<article class="af-overview-resident"><b>'+esc(r.nome)+'</b><div class="af-compact">'+esc(r.ano)+' · '+esc(r.modulosPorData?'Módulo conforme a data':r.modulo)+'</div><div class="af-compact">'+counts+(n.X?' · '+n.X+' divergente(s)':'')+'</div></article>';
   }).join('');
 }
 function renderAttendance(){
@@ -499,19 +503,21 @@ function renderAttendance(){
   const label=d=>afDate(d).toLocaleDateString('pt-BR',{day:'numeric',month:'numeric'});
   af('afCurrentPeriod').textContent=dayMode?'Hoje':'Atual';
   const selectionMessage=attendanceSelectionMessage(visible);
+  af('afYear').disabled=attendanceBusy||!!changes;
+  af('afResident').disabled=attendanceBusy||!!changes||!attendanceYearRoster.length;
   af('afDate').value=attendanceDay;
   af('afDay').setAttribute('aria-pressed',String(dayMode));af('afWeek').setAttribute('aria-pressed',String(!dayMode));
   af('attendanceWeekLabel').textContent=dayMode?afDate(attendanceDay).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}):label(days[0])+' a '+label(days[4]);
   af('afDaily').classList.toggle('hide',!dayMode);af('afWeekly').classList.toggle('hide',dayMode);
   for(const [i,t] of afTurnos.entries()){
-    const el=af(i?'afBulkTarde':'afBulk');el.hidden=!dayMode;el.disabled=attendanceBusy||!attendanceReady||!dayOK||!visible.some(r=>!attendanceCurrent(attendanceKey(r.id,attendanceDay,t)));
+    const el=af(i?'afBulkTarde':'afBulk');el.hidden=!dayMode;el.disabled=attendanceBusy||!attendanceReady||!dayOK||!visible.some(r=>attendanceDayAvailable(r,attendanceDay)&&!attendanceCurrent(attendanceKey(r.id,attendanceDay,t)));
   }
   af('afUndo').disabled=attendanceBusy||!changes;
   af('afCsv').disabled=attendanceBusy||!attendanceReady||!visible.length;
   af('saveAttendance').disabled=attendanceBusy||!attendanceReady||!changes;
   af('saveAttendance').textContent=attendanceBusy?'Salvando…':changes?'Salvar frequência ('+changes+')':'Salvar frequência';
   af('afStatus').textContent=attendanceError||(!attendanceReady?'Consultando registros salvos…':changes?changes+' alteração(ões) ainda não salvas.':selectionMessage||'Nenhuma alteração pendente.');
-  const info=r=>'<b>'+esc(r.nome)+'</b><div class="af-compact">'+esc(r.ano)+' · '+esc(r.modulo)+'</div>';
+  const info=r=>'<b>'+esc(r.nome)+'</b><div class="af-compact">'+esc(r.ano)+' · '+esc(r.modulosPorData?(r.modulosPorData[attendanceDay]||'Módulo a conferir'):r.modulo)+'</div>';
   const msg=attendanceError||(!attendanceReady?'Carregando…':selectionMessage);
   renderAttendanceOverview(visible,days,msg);
   if(dayMode){
@@ -519,6 +525,7 @@ function renderAttendance(){
     af('afDailyBody').innerHTML=message?'<tr><td colspan="3">'+esc(message)+'</td></tr>':visible.map(r=>'<tr><th scope="row">'+info(r)+'</th>'+afTurnos.map(t=>{
       const k=attendanceKey(r.id,attendanceDay,t),v=attendanceCurrent(k);
       const suffix=attendanceDraft[k]?'*':'',state=attendanceStatusName(v);
+      if(!attendanceDayAvailable(r,attendanceDay))return '<td><small class="muted">Módulo a conferir</small></td>';
       const title=escAttr(r.nome+' · '+t+' · '+state);
       return '<td><button type="button" class="af-cell" data-state="'+escAttr(v)+'" data-af-cycle="'+escAttr(r.id)+'" data-af-turno="'+t+'" aria-label="'+title+'" '+(attendanceBusy||v==='X'?'disabled':'')+'>'+attendanceIcon(v)+suffix+'</button>'+
         (v==='X'?'':'<button type="button" class="secondary af-late" data-af-id="'+escAttr(r.id)+'" data-af-turno="'+t+'" data-af-status="T" aria-pressed="'+String(v==='T')+'" '+(attendanceBusy?'disabled':'')+'>Atraso</button>')+'</td>';
@@ -527,11 +534,11 @@ function renderAttendance(){
     af('attendanceHead').innerHTML='<tr><th>Residente</th>'+days.map(d=>'<th><button type="button" class="secondary" data-af-jump="'+d+'">'+formatWeekDay(d)+'</button></th>').join('')+'</tr>';
     af('attendanceBody').innerHTML=msg?'<tr><td colspan="6">'+esc(msg)+'</td></tr>':visible.map(r=>{
       const name='<div class="af-week-name" title="'+escAttr(r.nome)+'">'+esc(r.nome.trim().split(/\s+/)[0])+'</div>';
-      const blanks=days.some(d=>afTurnos.some(t=>!attendanceCurrent(attendanceKey(r.id,d,t))));
+      const blanks=days.some(d=>attendanceDayAvailable(r,d)&&afTurnos.some(t=>!attendanceCurrent(attendanceKey(r.id,d,t))));
       const fill='<button type="button" class="af-week-fill" data-af-fill="'+escAttr(r.id)+'" aria-label="'+escAttr('Preencher apenas turnos sem registro da semana de '+r.nome)+'" '+(attendanceBusy||!blanks?'disabled':'')+'>✓ semana</button>';
       return '<tr><th scope="row">'+name+fill+'</th>'+days.map(d=>{
         const keys=afTurnos.map(t=>attendanceKey(r.id,d,t)), [m,t]=keys.map(attendanceCurrent);
-        const v=m==='X'||t==='X'?'X':m===t?m:'M',change=keys.some(key=>Object.hasOwn(attendanceDraft,key));
+        const v=!attendanceDayAvailable(r,d)||m==='X'||t==='X'?'X':m===t?m:'M',change=keys.some(key=>Object.hasOwn(attendanceDraft,key));
         const title=escAttr(r.nome+' · '+label(d)+' · Manhã: '+attendanceStatusName(m)+' · Tarde: '+attendanceStatusName(t));
         return '<td><button type="button" class="af-cell" data-state="'+escAttr(v)+'" data-af-week="'+escAttr(r.id)+'" data-af-day="'+d+'" aria-label="'+title+'" '+(attendanceBusy||v==='X'?'disabled':'')+'>'+attendanceIcon(v)+(change?'*':'')+'</button></td>';
       }).join('')+'</tr>';
@@ -540,7 +547,8 @@ function renderAttendance(){
 }
 function attendanceIcon(v){return ({P:'✓',A:'×',T:'A',M:'◐',X:'!'})[v]||'○'}
 function attendanceStatusName(v){return attendanceLabels[v]||(v==='X'?'Registro divergente':'Sem registro')}
-function attendanceCanEdit(id,date){return !attendanceBusy&&attendanceReady&&attendanceVisibleResidents().some(r=>r.id===id)&&weekDays(attendanceWeekStart).includes(date)}
+function attendanceDayAvailable(r,date){return !r.modulosPorData||!!r.modulosPorData[date]}
+function attendanceCanEdit(id,date){return !attendanceBusy&&attendanceReady&&attendanceVisibleResidents().some(r=>r.id===id&&attendanceDayAvailable(r,date))&&weekDays(attendanceWeekStart).includes(date)}
 function attendanceCycle(id,date,turno){
   if(!attendanceCanEdit(id,date)||!afTurnos.includes(turno))return;
   const key=attendanceKey(id,date,turno),state=attendanceCurrent(key),saved=attendanceSaved(key);
@@ -563,15 +571,15 @@ function attendanceCycleWeek(id,date){
   renderAttendance();
 }
 function attendanceFillResidentWeek(id){
-  if(attendanceMode!=='week'||!attendanceCanEdit(id,attendanceWeekStart))return;
-  for(const day of weekDays(attendanceWeekStart))for(const turno of afTurnos){
+  if(attendanceMode!=='week')return;
+  for(const day of weekDays(attendanceWeekStart))if(attendanceCanEdit(id,day))for(const turno of afTurnos){
     const key=attendanceKey(id,day,turno);
     if(!attendanceCurrent(key))attendanceDraft[key]='P';
   }
   renderAttendance();
 }
 function setAttendanceDraft(id,date,turno,value){
-  if(attendanceBusy||!attendanceReady||!attendanceVisibleResidents().some(r=>r.id===id)||!weekDays(attendanceWeekStart).includes(date)||!afTurnos.includes(turno)||!Object.hasOwn(attendanceLabels,value))return;
+  if(!attendanceCanEdit(id,date)||!afTurnos.includes(turno)||!Object.hasOwn(attendanceLabels,value))return;
   const key=attendanceKey(id,date,turno),saved=attendanceSaved(key);if(saved==='X')return;
   if(value===saved||value===attendanceDraft[key])delete attendanceDraft[key];else attendanceDraft[key]=value;
   renderAttendance();
@@ -600,18 +608,19 @@ af('afControls').addEventListener('click',e=>{
 function markMissingAttendance(t){
   if(attendanceBusy||!attendanceReady||attendanceMode!=='day'||!afTurnos.includes(t)||!weekDays(attendanceWeekStart).includes(attendanceDay))return;
   for(const r of attendanceVisibleResidents()){
-    const k=attendanceKey(r.id,attendanceDay,t);if(!attendanceCurrent(k))attendanceDraft[k]='P';
+    const k=attendanceKey(r.id,attendanceDay,t);if(attendanceDayAvailable(r,attendanceDay)&&!attendanceCurrent(k))attendanceDraft[k]='P';
   }
   renderAttendance();
 }
 function undoAttendanceDraft(){if(attendanceBusy)return;attendanceDraft=Object.create(null);renderAttendance()}
 async function saveAttendance(){
-  if(attendanceBusy||!attendanceReady)return;
+  if(attendanceBusy||!attendanceReady||!attendanceScope)return;
+  const scope={...attendanceScope};
   const registros=Object.entries(attendanceDraft).map(([k,status])=>{const [residenteId,data,periodo]=JSON.parse(k);return{residenteId,data,periodo,status,anterior:attendanceSaved(k)}});
   if(!registros.length)return;
   attendanceBusy=true;renderAttendance();
   try{
-    await api('frequencia_preceptor',{acao:'salvar',seletor:'lancamento-turnos-v1',registros});
+    await api('frequencia_preceptor',{acao:'salvar',...scope,registros});
     attendanceDraft=Object.create(null);toast('Frequência salva.');
     await loadAttendance();if(af('attendanceMonthlyPanel').open)await loadAttendanceMonth();
   }catch(e){toast(e.message,true)}
