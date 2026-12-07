@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="PreceptorPed">
-  <meta name="residped-build" content="27">
+  <meta name="residped-build" content="28">
   <title>Portal do Preceptor — ResidPed UEA</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -630,7 +630,10 @@ function csvCell(v){let text=String(v??'');if(typeof v==='string'&&/^[\s\u0000-\
 function baixarCsv(nome,cabecalho,linhas){if(!linhas.length){toast('Não há dados para exportar.',true);return}const csv='\ufeff'+[cabecalho,...linhas].map(l=>l.map(csvCell).join(';')).join('\r\n'),blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=nome;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Arquivo exportado com sucesso.')}
 function exportarFrequencia(){
   const list=[];for(const r of attendanceVisibleResidents())for(const day of weekDays(attendanceWeekStart))for(const t of afTurnos){
-    const state=attendanceSaved(attendanceKey(r.id,day,t));if(Object.hasOwn(attendanceLabels,state))list.push([r.nome,r.ano,r.modulo,day,t,attendanceLabels[state]]);
+    const state=attendanceSaved(attendanceKey(r.id,day,t));if(Object.hasOwn(attendanceLabels,state)){
+      const modulo=r.modulosPorData?(r.modulosPorData[day]||'Módulo a conferir'):r.modulo;
+      list.push([r.nome,r.ano,modulo,day,t,attendanceLabels[state]]);
+    }
   }
   baixarCsv('frequencia-residentes-'+attendanceWeekStart+'.csv',['Residente','Ano','Módulo','Data','Turno','Status'],list);
 }
