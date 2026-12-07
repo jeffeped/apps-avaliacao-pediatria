@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="PreceptorPed">
-  <meta name="residped-build" content="25">
+  <meta name="residped-build" content="26">
   <title>Portal do Preceptor — ResidPed UEA</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -119,6 +119,7 @@
     .af-week-cell span{display:block;text-align:left}.af-conflict{color:var(--red)}
     @media(max-width:620px){.af-turnos{grid-template-columns:1fr}}
     .af-day-table{min-width:485px}.af-day-table th:first-child{width:26%}.af-day-table td{vertical-align:top}.af-day-table .af-buttons{gap:4px}.af-day-table .af-choice{flex:0 0 auto;padding:6px 8px;min-height:34px}.af-day-table .af-turno-heading{margin:0 0 6px}.af-week-table th{white-space:nowrap}.af-overview-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin-top:12px}.af-overview-resident{padding:10px 12px;border:1px solid #dbe7df;border-radius:10px}.af-overview-resident .af-compact{margin-top:4px}.af-week-mark{display:block;white-space:nowrap}.af-week-mark[data-state="P"]{color:#136543;font-weight:700}.af-week-mark[data-state="A"]{color:#aa2424;font-weight:700}.af-week-mark[data-state="T"]{color:#744700;font-weight:700}
+    .af-ref-hero{background:linear-gradient(120deg,#06496e,#086fa9);color:white;margin:0 0 14px;border-radius:14px;padding:18px}.af-ref-hero h2{margin:0;color:white;font-size:clamp(23px,6vw,32px)}.af-ref-hero p{margin:4px 0 0;color:#d8edf9}.af-switch{display:flex;width:100%;background:#f0f3f6;padding:4px;border-radius:11px;gap:4px}.af-switch .af-mode{flex:1;border:0;background:transparent;color:#475569;font-weight:700}.af-switch .af-mode[aria-pressed=true]{background:#fff;color:#06496e;box-shadow:0 1px 5px #071e3325}.af-filters{margin:9px 0}.af-filters summary{color:#075982;cursor:pointer;font-size:13px;font-weight:700}.af-filters .af-toolbar{margin-top:6px}.af-ref-header{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:12px 0 5px}.af-ref-header b{font-size:clamp(15px,4.4vw,22px)}.af-ref-header .af-nav{margin:0;flex-wrap:nowrap}.af-jump-date{display:flex;align-items:center;gap:7px;margin-bottom:6px}.af-jump-date input{width:auto;padding:3px 6px;font-size:12px}.af-week-table{min-width:310px;width:100%;table-layout:fixed;border-collapse:separate;border-spacing:3px 5px}.af-week-table th,.af-week-table td{padding:0!important;border:0!important;text-align:center}.af-week-table th:first-child{width:23%;text-align:left}.af-week-table th .secondary{padding:3px 0;border:0;background:transparent;min-width:0;font-size:12px}.af-week-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.af-week-fill{border:0;background:none;color:#075982;font-weight:700;padding:3px 0;font-size:11px;white-space:nowrap}.af-cell{width:100%;min-width:36px;min-height:39px;padding:2px;border:2px dashed #dce3e9;border-radius:10px;background:#f3f5f7;color:#536479;font-size:19px;line-height:1;font-weight:800}.af-cell[data-state=P]{color:#075a3b;background:#e4f3ed;border-color:#08774b}.af-cell[data-state=A]{color:#a51d32;background:#faedf0;border-color:#b62a40}.af-cell[data-state=M],.af-cell[data-state=T],.af-cell[data-state=X]{color:#075982;background:#e9f4fa;border-color:#267aa4}.af-cell:focus-visible,.af-week-fill:focus-visible{outline:2px solid #075982;outline-offset:1px}.af-cell:disabled,.af-week-fill:disabled{cursor:default;opacity:.65}.af-day-table{min-width:275px}.af-day-table .af-cell{max-width:96px}.af-late{font-size:11px;margin:4px 0;display:block;padding:3px 6px;color:#49576a}.af-day-table th:first-child{width:38%}@media(max-width:430px){#view-frequencia{padding-inline:8px}#view-frequencia .card{padding-inline:9px}.af-week-table{border-spacing:2px 4px}.af-week-table th:first-child{width:24%}}
   </style>
 </head>
 <body>
@@ -210,14 +211,14 @@
     </section>
 
     <section id="view-frequencia" class="content view hide">
-      <div class="card hero"><div class="hero-copy"><div class="eyebrow">Lançamento rápido</div><h2>Registrar frequência</h2><p class="muted">Confira a semana ou escolha um dia para lançar manhã e tarde separadamente. Para ver um residente, selecione o ano e depois o nome.</p></div></div>
+      <div class="af-ref-hero"><h2>📅 Frequência</h2><p>Manhã e Tarde</p></div>
       <div class="card">
         <div id="afControls">
-          <div class="af-toolbar"><div class="af-buttons" role="group" aria-label="Visualização da frequência"><button id="afWeek" type="button" class="secondary af-mode" aria-pressed="true" onclick="attendanceView('week')">Semana</button><button id="afDay" type="button" class="secondary af-mode" aria-pressed="false" onclick="attendanceView('day')">Dia / turnos</button></div><div class="field"><label for="afYear">Ano da residência</label><select id="afYear" onchange="loadAttendanceResidentOptions()"><option value="">Todos do módulo</option><option>R1</option><option>R2</option><option>R3</option></select></div><div class="field"><label for="afResident">Residente</label><select id="afResident" onchange="renderAttendance()" disabled><option value="">Escolha o ano primeiro</option></select><button id="afRosterRetry" type="button" class="secondary" onclick="loadAttendanceResidentOptions()" hidden>Tentar carregar nomes novamente</button></div></div>
-          <div class="af-nav"><button type="button" class="secondary" onclick="moveAttendance(-1)" aria-label="Período anterior">‹</button><button type="button" class="secondary" onclick="moveAttendance(0)">Hoje</button><button type="button" class="secondary" onclick="moveAttendance(1)" aria-label="Próximo período">›</button><label class="af-compact" for="afDate">Data de referência</label><input id="afDate" type="date" onchange="chooseAttendanceDay(this.value)"></div>
-          <p><b id="attendanceWeekLabel"></b></p>
+          <div class="af-toolbar"><div class="af-switch" role="group" aria-label="Visualização da frequência"><button id="afWeek" type="button" class="secondary af-mode" aria-pressed="true" onclick="attendanceView('week')">Semana</button><button id="afDay" type="button" class="secondary af-mode" aria-pressed="false" onclick="attendanceView('day')">Dia / turnos</button></div></div><details class="af-filters"><summary>Filtrar por ano e residente</summary><div class="af-toolbar"><div class="field"><label for="afYear">Ano da residência</label><select id="afYear" onchange="loadAttendanceResidentOptions()"><option value="">Todos do módulo</option><option>R1</option><option>R2</option><option>R3</option></select></div><div class="field"><label for="afResident">Residente</label><select id="afResident" onchange="renderAttendance()" disabled><option value="">Escolha o ano primeiro</option></select><button id="afRosterRetry" type="button" class="secondary" onclick="loadAttendanceResidentOptions()" hidden>Tentar carregar nomes novamente</button></div></div></details>
+          <div class="af-ref-header"><b id="attendanceWeekLabel"></b><div class="af-nav"><button type="button" class="secondary" onclick="moveAttendance(-1)" aria-label="Período anterior">‹</button><button type="button" id="afCurrentPeriod" class="secondary" onclick="moveAttendance(0)">Atual</button><button type="button" class="secondary" onclick="moveAttendance(1)" aria-label="Próximo período">›</button></div></div>
+          <label class="af-compact af-jump-date" for="afDate">Ir para data <input id="afDate" type="date" onchange="chooseAttendanceDay(this.value)"></label>
           <div id="afDaily" class="table-wrap af-day-wrap hide" tabindex="0" role="region" aria-label="Frequência diária por turno"><table class="attendance-table af-day-table"><thead><tr><th scope="col">Residente</th><th scope="col">Manhã</th><th scope="col">Tarde</th></tr></thead><tbody id="afDailyBody"></tbody></table></div>
-          <div id="afWeekly"><div class="table-wrap" tabindex="0" role="region" aria-label="Grade semanal de frequência"><table class="attendance-table af-week-table"><thead id="attendanceHead"></thead><tbody id="attendanceBody"></tbody></table></div><p class="af-compact">Toque em um dia para lançar. P = presente · F = falta · A = atraso · ! = divergente · — = sem registro · * = não salvo.</p></div>
+          <div id="afWeekly"><div class="table-wrap" tabindex="0" role="region" aria-label="Grade semanal de frequência"><table class="attendance-table af-week-table"><thead id="attendanceHead"></thead><tbody id="attendanceBody"></tbody></table></div><p class="af-compact">Toque na célula para marcar o dia. Se os turnos estiverem diferentes, a célula abre o detalhe. ○ Sem registro · ✓ Presente · × Falta · ◐ Turnos diferentes · * Não salvo.</p></div>
           <div class="af-buttons"><button type="button" id="afBulk" class="secondary" onclick="markMissingAttendance('Manhã')">✓ Presença nas manhãs sem registro</button><button type="button" id="afBulkTarde" class="secondary" onclick="markMissingAttendance('Tarde')">✓ Presença nas tardes sem registro</button><button type="button" id="afUndo" class="secondary" onclick="undoAttendanceDraft()">Desfazer alterações</button></div>
         </div>
         <p id="afStatus" class="af-compact" role="status"></p>
@@ -488,14 +489,15 @@ function attendanceWeekTotals(resident,days){
 function renderAttendanceOverview(visible,days,message){
   af('afOverview').innerHTML=message?'<p class="muted">'+esc(message)+'</p>':visible.map(r=>{
     const n=attendanceWeekTotals(r,days);
-    const counts=n.P+n.A+n.T?n.P+' pres. · '+n.A+' faltas · '+n.T+' atrasos':'Sem registros salvos';
+    const counts=n.P+n.A+n.T?'Presentes: '+n.P+' · Faltas: '+n.A+' · Atrasos: '+n.T:'Sem registros salvos';
     return '<article class="af-overview-resident"><b>'+esc(r.nome)+'</b><div class="af-compact">'+esc(r.ano)+' · '+esc(r.modulo)+'</div><div class="af-compact">'+counts+(n.X?' · '+n.X+' divergente(s)':'')+'</div></article>';
   }).join('');
 }
 function renderAttendance(){
   if(!attendanceWeekStart)return;
   const days=weekDays(attendanceWeekStart),dayMode=attendanceMode==='day',dayOK=days.includes(attendanceDay),visible=attendanceVisibleResidents(),changes=Object.keys(attendanceDraft).length;
-  const label=d=>afDate(d).toLocaleDateString('pt-BR');
+  const label=d=>afDate(d).toLocaleDateString('pt-BR',{day:'numeric',month:'numeric'});
+  af('afCurrentPeriod').textContent=dayMode?'Hoje':'Atual';
   const selectionMessage=attendanceSelectionMessage(visible);
   af('afDate').value=attendanceDay;
   af('afDay').setAttribute('aria-pressed',String(dayMode));af('afWeek').setAttribute('aria-pressed',String(!dayMode));
@@ -516,18 +518,57 @@ function renderAttendance(){
     const message=msg||(!dayOK?'O lançamento rápido cobre segunda a sexta. Escolha um dia útil.':'');
     af('afDailyBody').innerHTML=message?'<tr><td colspan="3">'+esc(message)+'</td></tr>':visible.map(r=>'<tr><th scope="row">'+info(r)+'</th>'+afTurnos.map(t=>{
       const k=attendanceKey(r.id,attendanceDay,t),v=attendanceCurrent(k);
-      const line=attendanceDraft[k]?'Não salvo':v==='X'?'Registro divergente':v?'Salvo':'Sem registro';
-      const controls=v==='X'?'<span class="af-conflict">Revise os registros desse dia antes de lançar.</span>':'<div class="af-buttons" role="group" aria-label="'+escAttr(t+' · '+r.nome)+'">'+Object.entries(attendanceLabels).map(([status,title])=>'<button type="button" class="attendance-btn af-choice '+(v===status?status:'')+'" data-af-id="'+escAttr(r.id)+'" data-af-turno="'+t+'" data-af-status="'+status+'" aria-pressed="'+String(v===status)+'" '+(attendanceBusy?'disabled':'')+'>'+esc(title)+'</button>').join('')+'</div>';
-      return '<td><div class="af-turno-heading"><span class="af-compact">'+line+'</span></div>'+controls+'</td>';
+      const suffix=attendanceDraft[k]?'*':'',state=attendanceStatusName(v);
+      const title=escAttr(r.nome+' · '+t+' · '+state);
+      return '<td><button type="button" class="af-cell" data-state="'+escAttr(v)+'" data-af-cycle="'+escAttr(r.id)+'" data-af-turno="'+t+'" aria-label="'+title+'" '+(attendanceBusy||v==='X'?'disabled':'')+'>'+attendanceIcon(v)+suffix+'</button>'+
+        (v==='X'?'':'<button type="button" class="secondary af-late" data-af-id="'+escAttr(r.id)+'" data-af-turno="'+t+'" data-af-status="T" aria-pressed="'+String(v==='T')+'" '+(attendanceBusy?'disabled':'')+'>Atraso</button>')+'</td>';
     }).join('')+'</tr>').join('');
   }else{
     af('attendanceHead').innerHTML='<tr><th>Residente</th>'+days.map(d=>'<th><button type="button" class="secondary" data-af-jump="'+d+'">'+formatWeekDay(d)+'</button></th>').join('')+'</tr>';
-    af('attendanceBody').innerHTML=msg?'<tr><td colspan="6">'+esc(msg)+'</td></tr>':visible.map(r=>'<tr><td>'+info(r)+'</td>'+days.map(d=>'<td class="af-week-cell">'+afTurnos.map(t=>{
-      const k=attendanceKey(r.id,d,t),v=attendanceCurrent(k);
-      const display={P:'P',A:'F',T:'A',X:'!'}[v]||'—';
-      return '<span class="af-compact af-week-mark" data-state="'+escAttr(v)+'" title="'+escAttr(t+': '+(attendanceLabels[v]||(v==='X'?'Divergente':'Sem registro')))+'">'+(t==='Manhã'?'M: ':'T: ')+display+(attendanceDraft[k]?'*':'')+'</span>';
-    }).join('')+'</td>').join('')+'</tr>').join('');
+    af('attendanceBody').innerHTML=msg?'<tr><td colspan="6">'+esc(msg)+'</td></tr>':visible.map(r=>{
+      const name='<div class="af-week-name" title="'+escAttr(r.nome)+'">'+esc(r.nome.trim().split(/\s+/)[0])+'</div>';
+      const blanks=days.some(d=>afTurnos.some(t=>!attendanceCurrent(attendanceKey(r.id,d,t))));
+      const fill='<button type="button" class="af-week-fill" data-af-fill="'+escAttr(r.id)+'" aria-label="'+escAttr('Preencher apenas turnos sem registro da semana de '+r.nome)+'" '+(attendanceBusy||!blanks?'disabled':'')+'>✓ semana</button>';
+      return '<tr><th scope="row">'+name+fill+'</th>'+days.map(d=>{
+        const keys=afTurnos.map(t=>attendanceKey(r.id,d,t)), [m,t]=keys.map(attendanceCurrent);
+        const v=m==='X'||t==='X'?'X':m===t?m:'M',change=keys.some(key=>Object.hasOwn(attendanceDraft,key));
+        const title=escAttr(r.nome+' · '+label(d)+' · Manhã: '+attendanceStatusName(m)+' · Tarde: '+attendanceStatusName(t));
+        return '<td><button type="button" class="af-cell" data-state="'+escAttr(v)+'" data-af-week="'+escAttr(r.id)+'" data-af-day="'+d+'" aria-label="'+title+'" '+(attendanceBusy||v==='X'?'disabled':'')+'>'+attendanceIcon(v)+(change?'*':'')+'</button></td>';
+      }).join('')+'</tr>';
+    }).join('');
   }
+}
+function attendanceIcon(v){return ({P:'✓',A:'×',T:'A',M:'◐',X:'!'})[v]||'○'}
+function attendanceStatusName(v){return attendanceLabels[v]||(v==='X'?'Registro divergente':'Sem registro')}
+function attendanceCanEdit(id,date){return !attendanceBusy&&attendanceReady&&attendanceVisibleResidents().some(r=>r.id===id)&&weekDays(attendanceWeekStart).includes(date)}
+function attendanceCycle(id,date,turno){
+  if(!attendanceCanEdit(id,date)||!afTurnos.includes(turno))return;
+  const key=attendanceKey(id,date,turno),state=attendanceCurrent(key),saved=attendanceSaved(key);
+  if(state==='X')return;
+  const next=state==='P'?'A':state==='A'&&!saved?'':'P';
+  if(!next||next===saved)delete attendanceDraft[key];else attendanceDraft[key]=next;
+  renderAttendance();
+}
+function attendanceCycleWeek(id,date){
+  if(!attendanceCanEdit(id,date))return;
+  const keys=afTurnos.map(t=>attendanceKey(id,date,t)),[m,t]=keys.map(attendanceCurrent);
+  if(m==='X'||t==='X')return;
+  if(m!==t||m==='T'){attendanceMode='day';chooseAttendanceDay(date);return;}
+  const prior=keys.map(attendanceSaved);
+  if(m==='A'&&prior.some(Boolean)&&!prior.every(s=>s==='A'||s==='P')){
+    attendanceMode='day';chooseAttendanceDay(date);return;
+  }
+  const next=m==='P'?'A':m==='A'&&!prior.some(Boolean)?'':'P';
+  keys.forEach((key,i)=>{if(!next||next===prior[i])delete attendanceDraft[key];else attendanceDraft[key]=next;});
+  renderAttendance();
+}
+function attendanceFillResidentWeek(id){
+  if(attendanceMode!=='week'||!attendanceCanEdit(id,attendanceWeekStart))return;
+  for(const day of weekDays(attendanceWeekStart))for(const turno of afTurnos){
+    const key=attendanceKey(id,day,turno);
+    if(!attendanceCurrent(key))attendanceDraft[key]='P';
+  }
+  renderAttendance();
 }
 function setAttendanceDraft(id,date,turno,value){
   if(attendanceBusy||!attendanceReady||!attendanceVisibleResidents().some(r=>r.id===id)||!weekDays(attendanceWeekStart).includes(date)||!afTurnos.includes(turno)||!Object.hasOwn(attendanceLabels,value))return;
@@ -536,6 +577,19 @@ function setAttendanceDraft(id,date,turno,value){
   renderAttendance();
 }
 af('afControls').addEventListener('click',e=>{
+  const action=e.target.closest('button[data-af-week],button[data-af-cycle],button[data-af-fill]');
+  if(action){
+    const {afWeek,afDay,afCycle,afTurno,afFill}=action.dataset;
+    if(afWeek)attendanceCycleWeek(afWeek,afDay);
+    else if(afCycle)attendanceCycle(afCycle,attendanceDay,afTurno);
+    else if(afFill)attendanceFillResidentWeek(afFill);
+    const root=e.currentTarget;
+    const replacement=[...root.querySelectorAll('button[data-af-week],button[data-af-cycle],button[data-af-fill]')].find(el=>
+      afWeek?el.dataset.afWeek===afWeek&&el.dataset.afDay===afDay:afCycle?el.dataset.afCycle===afCycle&&el.dataset.afTurno===afTurno:el.dataset.afFill===afFill);
+    if(replacement&&!replacement.disabled)replacement.focus();
+    else if(afWeek&&attendanceMode==='day') [...root.querySelectorAll('button[data-af-cycle]')].find(el=>el.dataset.afCycle===afWeek&&!el.disabled)?.focus();
+    return;
+  }
   const jump=e.target.closest('button[data-af-jump]');
   if(jump){if(!attendanceBusy){attendanceMode='day';chooseAttendanceDay(jump.dataset.afJump)}return;}
   const button=e.target.closest('button[data-af-id]');if(!button)return;
