@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="PreceptorPed">
-  <meta name="residped-build" content="23">
+  <meta name="residped-build" content="24">
   <title>Portal do Preceptor — ResidPed UEA</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -209,10 +209,10 @@
     </section>
 
     <section id="view-frequencia" class="content view hide">
-      <div class="card hero"><div class="hero-copy"><div class="eyebrow">Lançamento rápido</div><h2>Registrar frequência</h2><p class="muted">Escolha o dia e marque cada residente do seu módulo. Manhã e tarde têm marcações independentes. Na visão Semana, toque no dia para lançar.</p></div></div>
+      <div class="card hero"><div class="hero-copy"><div class="eyebrow">Lançamento rápido</div><h2>Registrar frequência</h2><p class="muted">Para escolher um residente, selecione o ano e depois o nome. Você também pode lançar em grupo para o seu módulo. Manhã e tarde têm marcações independentes.</p></div></div>
       <div class="card">
         <div id="afControls">
-          <div class="af-toolbar"><div class="af-buttons" role="group" aria-label="Visualização da frequência"><button id="afDay" type="button" class="secondary af-mode" aria-pressed="true" onclick="attendanceView('day')">Dia</button><button id="afWeek" type="button" class="secondary af-mode" aria-pressed="false" onclick="attendanceView('week')">Semana</button></div><div class="field"><label for="afYear">Ano</label><select id="afYear" onchange="renderAttendance()"><option value="">Todos do módulo</option><option>R1</option><option>R2</option><option>R3</option></select></div></div>
+          <div class="af-toolbar"><div class="af-buttons" role="group" aria-label="Visualização da frequência"><button id="afDay" type="button" class="secondary af-mode" aria-pressed="true" onclick="attendanceView('day')">Dia</button><button id="afWeek" type="button" class="secondary af-mode" aria-pressed="false" onclick="attendanceView('week')">Semana</button></div><div class="field"><label for="afYear">Ano da residência</label><select id="afYear" onchange="loadAttendanceResidentOptions()"><option value="">Todos do módulo</option><option>R1</option><option>R2</option><option>R3</option></select></div><div class="field"><label for="afResident">Residente</label><select id="afResident" onchange="renderAttendance()" disabled><option value="">Escolha o ano primeiro</option></select><button id="afRosterRetry" type="button" class="secondary" onclick="loadAttendanceResidentOptions()" hidden>Tentar carregar nomes novamente</button></div></div>
           <div class="af-nav"><button type="button" class="secondary" onclick="moveAttendance(-1)" aria-label="Período anterior">‹</button><button type="button" class="secondary" onclick="moveAttendance(0)">Hoje</button><button type="button" class="secondary" onclick="moveAttendance(1)" aria-label="Próximo período">›</button><label class="af-compact" for="afDate">Data de referência</label><input id="afDate" type="date" onchange="chooseAttendanceDay(this.value)"></div>
           <p><b id="attendanceWeekLabel"></b></p>
           <div id="afDaily" class="af-list"></div>
@@ -321,6 +321,7 @@ const CLIENT_ID='439450410940-2teog3fo9flv2hvidgop73dtsuj4okp2.apps.googleuserco
 const API='https://script.google.com/macros/s/AKfycbwmswGhzjFwkQEo_laOjSbrEtdVZcXL4CcKj6jo-y7xFdYGSknDREDb-gGyYgZ_G_0D/exec';
 let token='',profile=null,selected={},currentView='apcs',tasksLoaded=false;
 let pointCatalog={anos:[],residentes:[]},pointJourneys=[];
+let attendanceRosterRequest=0,attendanceRosterState='',attendanceYearRoster=[];
 let attendanceResidents=[],attendanceRecords=Object.create(null),attendanceDraft=Object.create(null),attendanceWeekStart='',attendanceDay='',attendanceMode='day',attendanceLoadSeq=0,attendanceReady=false,attendanceBusy=false,attendanceError='';
 let evaluationResidents=[],evaluationRosterLoading=false,evaluationRosterRequest=0,evaluationModuleReady=false,evaluationSaving=false,evaluationScores=[7,7,7,7,7,7,7,7,7];
 let moduleLocations=[],locationAssignments=[];
@@ -410,7 +411,46 @@ function moveAttendance(step){
   const day=step===0?manausDate():afShift(base,step*(attendanceMode==='week'?7:1));
   return chooseAttendanceDay(day);
 }
-function attendanceVisibleResidents(){const year=af('afYear').value;return attendanceResidents.filter(r=>!year||r.ano===year)}
+function attendanceVisibleResidents(){
+  const year=af('afYear').value;
+  if(!year)return attendanceResidents;
+  const id=af('afResident').value;
+  if(!id||!attendanceYearRoster.some(r=>r.id===id))return [];
+  return attendanceResidents.filter(r=>r.id===id&&String(r.ano||'').trim().toUpperCase()===year);
+}
+async function loadAttendanceResidentOptions(){
+  const year=af('afYear').value,select=af('afResident'),retry=af('afRosterRetry'),request=++attendanceRosterRequest;
+  attendanceYearRoster=[];
+  attendanceRosterState=year?'loading':'';
+  select.innerHTML='<option value="">'+(year?'Carregando residentes…':'Escolha o ano primeiro')+'</option>';
+  select.disabled=true;retry.hidden=true;renderAttendance();
+  if(!year)return;
+  try{
+    const roster=await api('residentes_preceptor',{seletor:'avaliacao-ano-v1',ano:year});
+    if(request!==attendanceRosterRequest)return;
+    if(roster.ano!==year||!Array.isArray(roster.residentes))throw Error('Cadastro indisponível.');
+    attendanceYearRoster=roster.residentes.filter(r=>String(r.ano||'').trim().toUpperCase()===year&&r.id&&r.nome)
+      .sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+    select.innerHTML='<option value="">'+(attendanceYearRoster.length?'Selecione o residente':'Nenhum residente cadastrado neste ano')+'</option>'+
+      attendanceYearRoster.map(r=>'<option value="'+escAttr(r.id)+'">'+esc(r.nome)+'</option>').join('');
+    select.disabled=!attendanceYearRoster.length;
+    attendanceRosterState='ready';
+  }catch(e){
+    if(request!==attendanceRosterRequest)return;
+    attendanceRosterState='error';
+    select.innerHTML='<option value="">Não foi possível carregar os nomes</option>';
+    retry.hidden=false;
+  }
+  renderAttendance();
+}
+function attendanceSelectionMessage(visible){
+  if(!af('afYear').value)return visible.length?'':'Nenhum residente vinculado ao módulo nesta semana.';
+  if(attendanceRosterState==='loading')return 'Carregando os nomes do ano selecionado…';
+  if(attendanceRosterState==='error')return 'Não foi possível carregar os nomes. Tente novamente.';
+  if(!attendanceYearRoster.length)return 'Nenhum residente cadastrado neste ano.';
+  if(!af('afResident').value)return 'Selecione o residente.';
+  return visible.length?'':'Sem vínculo de lançamento neste módulo e nesta semana. A ficha mensal em PDF aceita residentes de outros módulos.';
+}
 const afTurnos=['Manhã','Tarde'];
 function attendanceKey(r,d,t){return JSON.stringify([r,d,t])}
 function attendanceSaved(k){return attendanceRecords[k]||''}
@@ -439,6 +479,7 @@ function renderAttendance(){
   if(!attendanceWeekStart)return;
   const days=weekDays(attendanceWeekStart),dayMode=attendanceMode==='day',dayOK=days.includes(attendanceDay),visible=attendanceVisibleResidents(),changes=Object.keys(attendanceDraft).length;
   const label=d=>afDate(d).toLocaleDateString('pt-BR');
+  const selectionMessage=attendanceSelectionMessage(visible);
   af('afDate').value=attendanceDay;
   af('afDay').setAttribute('aria-pressed',String(dayMode));af('afWeek').setAttribute('aria-pressed',String(!dayMode));
   af('attendanceWeekLabel').textContent=dayMode?afDate(attendanceDay).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}):label(days[0])+' a '+label(days[4]);
@@ -447,12 +488,12 @@ function renderAttendance(){
     const el=af(i?'afBulkTarde':'afBulk');el.hidden=!dayMode;el.disabled=attendanceBusy||!attendanceReady||!dayOK||!visible.some(r=>!attendanceCurrent(attendanceKey(r.id,attendanceDay,t)));
   }
   af('afUndo').disabled=attendanceBusy||!changes;
-  af('afCsv').disabled=attendanceBusy||!attendanceReady;
+  af('afCsv').disabled=attendanceBusy||!attendanceReady||!visible.length;
   af('saveAttendance').disabled=attendanceBusy||!attendanceReady||!changes;
   af('saveAttendance').textContent=attendanceBusy?'Salvando…':changes?'Salvar frequência ('+changes+')':'Salvar frequência';
-  af('afStatus').textContent=attendanceError||(!attendanceReady?'Consultando registros salvos…':changes?changes+' alteração(ões) ainda não salvas.':!visible.length?'Não há residentes neste filtro.':'Nenhuma alteração pendente.');
+  af('afStatus').textContent=attendanceError||(!attendanceReady?'Consultando registros salvos…':changes?changes+' alteração(ões) ainda não salvas.':selectionMessage||'Nenhuma alteração pendente.');
   const info=r=>'<b>'+esc(r.nome)+'</b><div class="af-compact">'+esc(r.ano)+' · '+esc(r.modulo)+'</div>';
-  const msg=attendanceError||(!attendanceReady?'Carregando…':!visible.length?'Nenhum residente vinculado neste filtro.':'');
+  const msg=attendanceError||(!attendanceReady?'Carregando…':selectionMessage);
   if(dayMode){
     const message=msg||(!dayOK?'O lançamento rápido cobre segunda a sexta. Escolha um dia útil.':'');
     af('afDaily').innerHTML=message?'<p class="muted">'+esc(message)+'</p>':visible.map(r=>'<div class="af-card"><div>'+info(r)+'</div><div class="af-turnos">'+afTurnos.map(t=>{
