@@ -2,10 +2,45 @@
 (function (root) {
   'use strict';
 
-  function score(value) {
-    if (value == null || String(value).trim() === '') return '-';
+  function gradeValue(value) {
+    if (value == null || String(value).trim() === '') return null;
     const number = Number(String(value).replace(',', '.'));
-    return Number.isFinite(number) ? number.toFixed(1).replace('.', ',') : '-';
+    return Number.isFinite(number) && number >= 0 && number <= 10 ? number : null;
+  }
+
+  function score(value) {
+    const number = gradeValue(value);
+    return number === null ? '-' : number.toFixed(1).replace('.', ',');
+  }
+
+  // Reconstitui apenas agregados ausentes a partir das notas registradas.
+  // Não estima critérios individuais, não altera registros e preserva
+  // agregados válidos de fichas legadas. Usa a precisão integral do cálculo
+  // do formulário (três domínios com peso igual; arredonda apenas na exibição).
+  function resolveScores(evaluation) {
+    const items = Array.isArray(evaluation.itens) ? evaluation.itens : [];
+    const criterion = code => {
+      const matches = items.filter(item => item && item.codigo === code);
+      return matches.length === 1 ? gradeValue(matches[0].escore) : null;
+    };
+    const mean = values => values.every(value => value !== null) ?
+      values.reduce((sum, value) => sum + value, 0) / values.length : null;
+    const knowledge = criterion('I01'), skills = criterion('I02');
+    const attitudes = mean(Array.from({length:7}, (_, i) => criterion('I'+String(i+3).padStart(2,'0'))));
+    const result = {
+      conhecimentos: gradeValue(evaluation.conhecimentos) ?? knowledge,
+      habilidades: gradeValue(evaluation.habilidades) ?? skills,
+      atitudes: gradeValue(evaluation.atitudes) ?? attitudes,
+      media: gradeValue(evaluation.media),
+      conceito: evaluation.conceito
+    };
+    // A média final ausente só é recuperável com os nove critérios válidos.
+    if (result.media === null) result.media = mean([knowledge, skills, attitudes]);
+    if (!result.conceito && result.media !== null) {
+      const f = result.media;
+      result.conceito = f >= 9 ? 'Ótimo' : f >= 7 ? 'Bom' : f >= 5 ? 'Regular' : 'Insatisfatório';
+    }
+    return result;
   }
 
   function date(value) {
@@ -174,16 +209,17 @@
       y += 14;
       ensureSpace(70 + (missing ? 18 : 0));
       if (missing) {text('- = nota do critério não registrada nesta avaliação.', margin, y, 8, regular, muted); y += 18;}
+      const totals = resolveScores(evaluation);
       const domainWidth = content / 3;
       ['Conhecimentos', 'Habilidades', 'Atitudes'].forEach((label, i) => {
         const x = margin + i * domainWidth;
-        text(label+': '+score(evaluation[label.toLowerCase()]), x, y, 9, bold, green);
+        text(label+': '+score(totals[label.toLowerCase()]), x, y, 9, bold, green);
       });
       y += 16;
       rect(margin, y, content, 43, pale);
       text('NOTA FINAL', margin+12, y+10, 9, bold, green);
-      text(evaluation.conceito || 'Conceito não informado', margin+12, y+26, 9, regular, green);
-      const final = score(evaluation.media) + ' / 10';
+      text(totals.conceito || 'Conceito não informado', margin+12, y+26, 9, regular, green);
+      const final = score(totals.media) + ' / 10';
       text(final, width-margin-12-bold.widthOfTextAtSize(final,22), y+11, 22, bold, green);
       y += 53;
       const observations = String(evaluation.observacoes || '').trim();
@@ -209,5 +245,5 @@
     return doc.save();
   }
 
-  root.EvaluationPDF = { create, score, date, placeDate };
+  root.EvaluationPDF = { create, score, date, placeDate, resolveScores };
 })(typeof window === 'undefined' ? globalThis : window);
