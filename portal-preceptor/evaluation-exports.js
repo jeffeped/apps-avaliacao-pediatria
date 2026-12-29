@@ -69,7 +69,8 @@ function exportarAvaliacoes() {
   if (evaluationExportsLoading || evaluationPdfBusy) return;
   const rows = selectedExportEvaluations().map(a => {
     const items = new Map((a.itens || []).filter(Boolean).map(item => [item.codigo, item.escore]));
-    return [a.data,a.residente,a.ano,a.modulo,a.periodo,a.conhecimentos,a.habilidades,a.atitudes,a.media,a.conceito,
+    const totals = EvaluationPDF.resolveScores(a);
+    return [a.data,a.residente,a.ano,a.modulo,a.periodo,totals.conhecimentos,totals.habilidades,totals.atitudes,totals.media,totals.conceito,
       ...EVALUATION_ITEMS.map((_,i) => items.get('I'+String(i+1).padStart(2,'0')) ?? ''),a.observacoes];
   });
   baixarCsv('avaliacoes-preceptor-'+manausDate()+'.csv',
