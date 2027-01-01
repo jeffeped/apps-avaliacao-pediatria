@@ -1,4 +1,4 @@
-const CACHE='residped-uea-v30';
+const CACHE='residped-uea-v30-r1';
 const FILES=['./admin-start.js?v=30','../shared/academic-year.js','./admin-epa3.js?v=30','./admin-residency-dashboard.js','./admin-residency-dashboard.css','./admin-attendance-pdf.js','../portal-preceptor/vendor/pdf-lib.min.js','../portal-preceptor/evaluation-pdf.js?v=30','../portal-preceptor/attendance-pdf.js','../portal-preceptor/assets/uea-logo-verde.pdf','./admin-attendance.js','./admin-security.js','../shared/attendance-records.js','../shared/attendance-records.css','./','./index.html','./manifest.webmanifest','./icon.svg','./admin-evaluations.js?v=30','./admin-resident-feedback.js','./admin-evaluations.css'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES.map(file=>new Request(new URL(file,self.location.href),{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('residped-uea-')&&key!==CACHE).map(key=>caches.delete(key)))));self.clients.claim()});
