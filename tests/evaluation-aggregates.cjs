@@ -5,6 +5,7 @@ const os = require('node:os');
 const vm = require('node:vm');
 const path = require('node:path');
 const {execFileSync} = require('node:child_process');
+require('../shared/academic-year.js');
 globalThis.PDFLib = require('../portal-preceptor/vendor/pdf-lib.min.js');
 require('../portal-preceptor/evaluation-pdf.js');
 const html = fs.readFileSync(path.join(__dirname,'../portal-preceptor/index.html'),'utf8');
@@ -37,6 +38,10 @@ async function pdfText(evaluation, filename) {
   const text2=await pdfText(second,'second');
   assert.match(text2,/Atitudes:\s*7,7/);
   assert.match(text2,/7,2 \/ 10/);
+  const edge=fixture([7,7,7,7,7,7,7,7,6],{conceito:'Regular'});
+  const edgeText=await pdfText(edge,'corte');
+  assert.match(edgeText,/6,952 \/ 10/);
+  assert.match(edgeText,/Regular/);
   const zero=fixture([0,0,0,0,0,0,0,0,0],{conceito:'Insatisfatório'});
   const zeroText=await pdfText(zero,'zero');
   assert.match(zeroText,/Atitudes:\s*0,0/);
@@ -69,6 +74,7 @@ async function pdfText(evaluation, filename) {
   assert.equal(csvRows[0][8].toFixed(1),'8.5');
   assert.equal(csvRows[1][7].toFixed(1),'7.7');
   assert.equal(csvRows[1][8].toFixed(1),'7.2');
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../shared/academic-year.js'),'utf8'),ui);
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../residentes/admin-evaluations.js'),'utf8'),ui);
   vm.runInContext('supervisionState.data=[first,second];filterSupervision(false);',ui);
   const rendered=getElementById('supervisionList').innerHTML;

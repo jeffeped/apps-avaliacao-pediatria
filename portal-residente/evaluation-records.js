@@ -5,14 +5,17 @@ async function loadResidentEvaluations() {
   const button=document.getElementById('refreshResidentEvaluations');
   list.innerHTML='<p class="note">Carregando suas fichas de avaliação…</p>'; button.disabled=true;
   try {
-    const result=await api('fichas_residente',{acao:'listar'});
+    const result=await api('residped_v30_fichas',{acao:'listar'});
     if (request!==residentFilesRequest) return;
-    residentEvaluationFiles=result.fichas||[];
+    if(!Array.isArray(result.fichas)||!Array.isArray(result.pendentes))throw Error('O serviço ainda não confirmou as fichas.');
+    residentEvaluationFiles=result.fichas;
+    const pending=result.pendentes.map(item=>'<article class="card"><h3>'+escHtml(item.modulo||'Avaliação')+'</h3><p>'+escHtml(period(item.data))+' · Avaliação registrada · PDF pendente</p></article>').join('');
     list.innerHTML=residentEvaluationFiles.length?residentEvaluationFiles.map((file,index)=>{
       const value=file.media==null||String(file.media).trim()===''?null:Number(String(file.media).replace(',','.'));
-      const score=value!=null&&Number.isFinite(value)?value.toFixed(1).replace('.',','):'—';
-      return '<article class="card resident-evaluation"><h3>'+escHtml(file.modulo||'Avaliação de residência')+'</h3><p>'+escHtml(file.periodo)+' · '+escHtml(period(file.data))+'</p><p><b>Preceptor:</b> '+escHtml(file.preceptor)+'</p><div class="resident-evaluation-score">Nota final: <strong>'+score+' / 10</strong> · '+escHtml(file.conceito)+'</div><div class="actions"><button class="btn primary" data-ficha="'+index+'" onclick="openResidentEvaluation('+index+',false)">Visualizar ficha</button><button class="btn secondary" data-ficha="'+index+'" onclick="openResidentEvaluation('+index+',true)">Baixar PDF</button></div></article>';
-    }).join(''):'<div class="card"><p class="note">Nenhuma ficha disponível ainda. As avaliações aparecem aqui quando o preceptor emite o PDF.</p></div>';
+      const score=value!=null&&Number.isFinite(value)?ResidAcademic.grade(value):'—';
+      return '<article class="card resident-evaluation"><h3>'+escHtml(file.modulo||'Avaliação de residência')+'</h3><p>'+escHtml(file.periodo)+' · '+escHtml(period(file.data))+'</p><p><b>Preceptor:</b> '+escHtml(file.preceptor)+'</p><div class="resident-evaluation-score">Nota final: <strong>'+score+' / 10</strong> · '+escHtml(file.conceito)+'</div><div class="actions"><button class="btn primary" data-ficha="'+index+'" onclick="openResidentEvaluation('+index+',false)">Visualizar PDF disponível</button><button class="btn secondary" data-ficha="'+index+'" onclick="openResidentEvaluation('+index+',true)">Baixar PDF</button></div></article>';
+    }).join(''):(pending?'':'<div class="card"><p class="note">Nenhuma ficha ou avaliação identificada nesta consulta.</p></div>');
+    list.insertAdjacentHTML('afterbegin',pending);
   } catch(error) {
     if (request!==residentFilesRequest) return;
     residentEvaluationFiles=[];

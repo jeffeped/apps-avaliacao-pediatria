@@ -17,12 +17,12 @@ const supervisionDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(String(value))?String(va
 function supervisionScore(value){
   if(value==null || String(value).trim()==='')return '—';
   const number=Number(String(value).replace(',','.'));
-  return Number.isFinite(number)&&number>=0&&number<=10?number.toFixed(1).replace('.',','):'—';
+  return Number.isFinite(number)&&number>=0&&number<=10?ResidAcademic.grade(number):'—';
 }
 const supervisionResidentKey=item=>item.residenteId||JSON.stringify([item.residente,item.ano]);
 const supervisionPreceptorKey=item=>item.preceptorId||'sem-identificacao';
 
-let supervisionDocument='avaliacoes';
+let supervisionDocument='painel';
 function selectSupervisionDocument(value,load=true){
   if(!['painel','avaliacoes','frequencia','autoavaliacoes','modulos','epa3'].includes(value))return;
   supervisionDocument=value;window.residencyDashboard?.reset();closeSupervisionPdf();adminAttendanceRecords.reset();window.supervisionAttendanceEditor?.reset();resetSupervisionFeedback();window.supervisionEpa3?.reset();
@@ -172,4 +172,3 @@ async function openSupervisionPdf(index,download){
   }
 }
 window.addEventListener('beforeunload',()=>{if(supervisionState.pdfUrl)URL.revokeObjectURL(supervisionState.pdfUrl);});
-window.addEventListener('DOMContentLoaded',()=>{if(location.hash==='#supervisao')showScreen('supervisao');});

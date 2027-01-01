@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
+<script src="../shared/academic-year.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#075f91">
@@ -8,18 +9,18 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="PreceptorPed">
-  <meta name="residped-build" content="29">
+  <meta name="residped-build" content="30">
   <title>Portal do Preceptor — ResidPed UEA</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="vendor/pdf-lib.min.js" defer></script>
-  <script src="evaluation-pdf.js?v=29" defer></script>
-  <script src="evaluation-exports.js?v=29" defer></script>
-  <script src="attendance-pdf.js?v=22" defer></script>
-  <script src="attendance-exports.js?v=22" defer></script>
-  <script src="epa-piloto.js?v=16" defer></script>
+  <script src="evaluation-pdf.js?v=30" defer></script>
+  <script src="evaluation-exports.js?v=30" defer></script>
+  <script src="attendance-pdf.js?v=30" defer></script>
+  <script src="attendance-exports.js?v=30" defer></script>
+  <script src="epa-piloto.js?v=30" defer></script>
   <style>
     :root{
       --green:#007a4d;--green-dark:#005e3b;--green-soft:#e8f5ef;
@@ -120,9 +121,11 @@
     @media(max-width:620px){.af-turnos{grid-template-columns:1fr}}
     .af-day-table{min-width:485px}.af-day-table th:first-child{width:26%}.af-day-table td{vertical-align:top}.af-day-table .af-buttons{gap:4px}.af-day-table .af-choice{flex:0 0 auto;padding:6px 8px;min-height:34px}.af-day-table .af-turno-heading{margin:0 0 6px}.af-week-table th{white-space:nowrap}.af-overview-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin-top:12px}.af-overview-resident{padding:10px 12px;border:1px solid #dbe7df;border-radius:10px}.af-overview-resident .af-compact{margin-top:4px}.af-week-mark{display:block;white-space:nowrap}.af-week-mark[data-state="P"]{color:#136543;font-weight:700}.af-week-mark[data-state="A"]{color:#aa2424;font-weight:700}.af-week-mark[data-state="T"]{color:#744700;font-weight:700}
     .af-ref-hero{background:linear-gradient(120deg,#06496e,#086fa9);color:white;margin:0 0 14px;border-radius:14px;padding:18px}.af-ref-hero h2{margin:0;color:white;font-size:clamp(23px,6vw,32px)}.af-ref-hero p{margin:4px 0 0;color:#d8edf9}.af-switch{display:flex;width:100%;background:#f0f3f6;padding:4px;border-radius:11px;gap:4px}.af-switch .af-mode{flex:1;border:0;background:transparent;color:#475569;font-weight:700}.af-switch .af-mode[aria-pressed=true]{background:#fff;color:#06496e;box-shadow:0 1px 5px #071e3325}.af-filters{margin:9px 0}.af-filters summary{color:#075982;cursor:pointer;font-size:13px;font-weight:700}.af-filters .af-toolbar{margin-top:6px}.af-ref-header{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:12px 0 5px}.af-ref-header b{font-size:clamp(15px,4.4vw,22px)}.af-ref-header .af-nav{margin:0;flex-wrap:nowrap}.af-jump-date{display:flex;align-items:center;gap:7px;margin-bottom:6px}.af-jump-date input{width:auto;padding:3px 6px;font-size:12px}.af-week-table{min-width:310px;width:100%;table-layout:fixed;border-collapse:separate;border-spacing:3px 5px}.af-week-table th,.af-week-table td{padding:0!important;border:0!important;text-align:center}.af-week-table th:first-child{width:23%;text-align:left}.af-week-table th .secondary{padding:3px 0;border:0;background:transparent;min-width:0;font-size:12px}.af-week-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.af-week-fill{border:0;background:none;color:#075982;font-weight:700;padding:3px 0;font-size:11px;white-space:nowrap}.af-cell{width:100%;min-width:36px;min-height:39px;padding:2px;border:2px dashed #dce3e9;border-radius:10px;background:#f3f5f7;color:#536479;font-size:19px;line-height:1;font-weight:800}.af-cell[data-state=P]{color:#075a3b;background:#e4f3ed;border-color:#08774b}.af-cell[data-state=A]{color:#a51d32;background:#faedf0;border-color:#b62a40}.af-cell[data-state=M],.af-cell[data-state=T],.af-cell[data-state=X]{color:#075982;background:#e9f4fa;border-color:#267aa4}.af-cell:focus-visible,.af-week-fill:focus-visible{outline:2px solid #075982;outline-offset:1px}.af-cell:disabled,.af-week-fill:disabled{cursor:default;opacity:.65}.af-day-table{min-width:275px}.af-day-table .af-cell{max-width:96px}.af-late{font-size:11px;margin:4px 0;display:block;padding:3px 6px;color:#49576a}.af-day-table th:first-child{width:38%}@media(max-width:430px){#view-frequencia{padding-inline:8px}#view-frequencia .card{padding-inline:9px}.af-week-table{border-spacing:2px 4px}.af-week-table th:first-child{width:24%}}
-  </style>
+  .rp-context{position:sticky;top:0;z-index:4;background:#e4f5ed;color:#114d38;border-left:4px solid #006b3f;padding:12px;font-weight:700;overflow-wrap:anywhere}
+.eval-item select{width:100%;min-height:44px;font-size:16px}.af-week-name{overflow-wrap:anywhere;white-space:normal!important;max-width:145px}
+</style>
 </head>
-<body>
+<body><aside style="padding:8px;text-align:center;background:#fef3c7;color:#5a3500;font:600 14px system-ui">Homologação v30 · use apenas dados fictícios</aside>
 <div class="shell">
   <section id="login" class="login">
     <div class="login-icon">🩺</div>
@@ -218,7 +221,7 @@
           <div class="af-ref-header"><b id="attendanceWeekLabel"></b><div class="af-nav"><button type="button" class="secondary" onclick="moveAttendance(-1)" aria-label="Período anterior">‹</button><button type="button" id="afCurrentPeriod" class="secondary" onclick="moveAttendance(0)">Atual</button><button type="button" class="secondary" onclick="moveAttendance(1)" aria-label="Próximo período">›</button></div></div>
           <label class="af-compact af-jump-date" for="afDate">Ir para data <input id="afDate" type="date" onchange="chooseAttendanceDay(this.value)"></label>
           <div id="afDaily" class="table-wrap af-day-wrap hide" tabindex="0" role="region" aria-label="Frequência diária por turno"><table class="attendance-table af-day-table"><thead><tr><th scope="col">Residente</th><th scope="col">Manhã</th><th scope="col">Tarde</th></tr></thead><tbody id="afDailyBody"></tbody></table></div>
-          <div id="afWeekly"><div class="table-wrap" tabindex="0" role="region" aria-label="Grade semanal de frequência"><table class="attendance-table af-week-table"><thead id="attendanceHead"></thead><tbody id="attendanceBody"></tbody></table></div><p class="af-compact">Toque na célula para marcar o dia. Se os turnos estiverem diferentes, a célula abre o detalhe. ○ Sem registro · ✓ Presente · × Falta · ◐ Turnos diferentes · ! Conferir lançamento ou módulo · * Não salvo.</p></div>
+          <div id="afWeekly"><div class="table-wrap" tabindex="0" role="region" aria-label="Grade semanal de frequência"><table class="attendance-table af-week-table"><thead id="attendanceHead"></thead><tbody id="attendanceBody"></tbody></table></div><p class="af-compact">Toque na célula para marcar o dia. Se os turnos estiverem diferentes, a célula abre o detalhe. ○ Sem registro · P Presença · A Falta · T Atraso · ◐ Turnos diferentes · ! Conferir lançamento ou módulo · * Não salvo.</p></div>
           <div class="af-buttons"><button type="button" id="afBulk" class="secondary" onclick="markMissingAttendance('Manhã')">✓ Presença nas manhãs sem registro</button><button type="button" id="afBulkTarde" class="secondary" onclick="markMissingAttendance('Tarde')">✓ Presença nas tardes sem registro</button><button type="button" id="afUndo" class="secondary" onclick="undoAttendanceDraft()">Desfazer alterações</button></div>
         </div>
         <p id="afStatus" class="af-compact" role="status"></p>
@@ -229,9 +232,9 @@
       <details id="attendanceMonthlyPanel" class="card af-file" ontoggle="if(this.open)loadAttendanceMonth()"><summary>Ficha mensal em PDF</summary><p class="muted">Selecione o mês, o ano da residência e o residente para emitir uma ficha em PDF, com a logo da UEA e seu nome e e-mail. A ficha consulta os registros salvos do residente escolhido, em todos os módulos. Salve os lançamentos da semana antes de emitir. Uma cópia será disponibilizada automaticamente ao residente e à supervisão no ADM.</p><div class="evaluation-export-filters attendance-export-filters"><div class="field"><label for="attendancePdfMonth">Mês de referência</label><input id="attendancePdfMonth" type="month" onchange="loadAttendanceMonth()"></div><div class="field"><label for="attendancePdfYear">Ano da residência</label><select id="attendancePdfYear" onchange="renderAttendanceMonthResidents()" disabled><option value="">Selecione o ano</option><option value="R1">R1</option><option value="R2">R2</option><option value="R3">R3</option></select></div><div class="field"><label for="attendancePdfResident">Residente da ficha mensal</label><select id="attendancePdfResident" onchange="attendanceMonthStatus()" disabled><option value="">Escolha o ano primeiro</option></select></div></div><div class="evaluation-export-actions"><button id="exportAttendancePdf" class="primary" onclick="exportAttendancePdf()" disabled>↓ Baixar frequência mensal em PDF</button><button id="refreshAttendanceMonth" class="evaluation-export-refresh" onclick="loadAttendanceMonth()">Atualizar mês</button></div><p id="attendancePdfStatus" class="muted evaluation-export-status" role="status" aria-live="polite">Escolha o mês, o ano e o residente.</p></details>
     </section>
 
-    <section id="view-avaliacao" class="content view hide">
+    <section id="view-avaliacao" class="content view hide"><div id="evalContext" role="status" class="rp-context"></div>
       <div class="card hero"><div class="hero-copy"><div class="eyebrow">Avaliação formativa</div><h2>Avaliar residente</h2><p class="muted">Selecione o ano e o residente. Seu login identifica a autoria da avaliação.</p></div></div>
-      <div class="card"><div class="field"><label for="evalYear">Ano da residência</label><select id="evalYear" onchange="loadEvaluationResidents()" disabled><option value="">Selecione o ano</option><option value="R1">R1</option><option value="R2">R2</option><option value="R3">R3</option></select></div><div class="field"><label for="evalResident">Residente</label><select id="evalResident" onchange="updateEvaluationResidentStatus()" disabled><option value="">Escolha o ano primeiro</option></select><small id="evalResidentStatus" class="muted" role="status"></small></div><div class="field"><label for="evalModule">Módulo ou cenário da avaliação</label><select id="evalModule" onchange="updateEvaluationResidentStatus()" disabled><option value="">Selecione o cenário</option></select></div><div class="field"><label for="evalPeriod">Período</label><input id="evalPeriod" placeholder="Ex.: 1º módulo / agosto de 2026"></div><div class="field"><label for="evalDate">Data</label><input id="evalDate" type="date"></div></div>
+      <div class="card"><div class="field"><label for="evalYear">Ano da residência</label><select id="evalYear" onchange="changeEvaluationTarget(true)" disabled><option value="">Selecione o ano</option><option value="R1">R1</option><option value="R2">R2</option><option value="R3">R3</option></select></div><div class="field"><label for="evalResident">Residente</label><select id="evalResident" onchange="changeEvaluationTarget(false)" disabled><option value="">Escolha o ano primeiro</option></select><small id="evalResidentStatus" class="muted" role="status"></small></div><div class="field"><label for="evalModule">Módulo ou cenário da avaliação</label><select id="evalModule" onchange="updateEvaluationResidentStatus()" disabled><option value="">Selecione o cenário</option></select></div><div class="field"><label for="evalPeriod">Período</label><input id="evalPeriod" placeholder="Ex. P1 · agosto de 2026, se aplicável"></div><div class="field"><label for="evalDate">Data</label><input id="evalDate" type="date" onchange="updateEvaluationResidentStatus()" required></div></div>
       <div class="card"><div id="evaluationItems"></div></div>
       <div class="card"><div class="final-score"><div><div class="metric-label">Média final</div><div class="muted" id="evalConcept">—</div></div><b id="evalFinal">—</b></div><div class="field" style="margin-top:16px"><label for="evalObs">Observações do preceptor</label><textarea id="evalObs" maxlength="300" aria-describedby="evalObsHint" placeholder="Comentário breve: pontos fortes e oportunidades de melhoria (até 300 caracteres)."></textarea><div id="evalObsHint" class="muted">Até 300 caracteres, para manter a ficha em uma página A4.</div></div><button id="saveEvaluation" class="submit" onclick="saveEvaluation()" disabled>Salvar avaliação</button></div>
       <div class="card">
@@ -326,7 +329,7 @@ let token='',profile=null,selected={},currentView='frequencia',tasksLoaded=false
 let pointCatalog={anos:[],residentes:[]},pointJourneys=[];
 let attendanceRosterRequest=0,attendanceRosterState='',attendanceYearRoster=[],attendanceScope=null;
 let attendanceResidents=[],attendanceRecords=Object.create(null),attendanceDraft=Object.create(null),attendanceWeekStart='',attendanceDay='',attendanceMode='week',attendanceLoadSeq=0,attendanceReady=false,attendanceBusy=false,attendanceError='';
-let evaluationResidents=[],evaluationRosterLoading=false,evaluationRosterRequest=0,evaluationModuleReady=false,evaluationSaving=false,evaluationScores=[7,7,7,7,7,7,7,7,7];
+let evaluationResidents=[],evaluationRosterLoading=false,evaluationRosterRequest=0,evaluationModuleReady=false,evaluationSaving=false,evaluationScores=Array(9).fill(null),evaluationTarget={year:'',id:''};
 let moduleLocations=[],locationAssignments=[];
 const EVALUATION_ITEMS=[['Conhecimentos','Apreendeu os pressupostos teóricos relacionados à prática profissional','conhecimentos'],['Habilidades','Realizou com segurança procedimentos de prevenção, diagnóstico e tratamento nas práticas clínicas e/ou cirúrgicas','habilidades'],['Atitudes','Foi pontual, assíduo e cumpriu o horário destinado às atividades da residência','atitudes'],['Atitudes','Identificou problemas e propôs soluções para o bom funcionamento do setor','atitudes'],['Atitudes','Esteve disponível para executar atividades e procedimentos conforme a necessidade dos pacientes','atitudes'],['Atitudes','Relacionou-se com o paciente de forma cordial e respeitosa, explicando as condutas adotadas','atitudes'],['Atitudes','Relacionou-se com os preceptores e demais profissionais com cordialidade e respeito','atitudes'],['Atitudes','Relacionou-se com os outros residentes de forma cordial, respeitando as diferenças individuais','atitudes'],['Atitudes','Sessão anátomo-clínica: participação e desempenho','atitudes']];
 
@@ -336,7 +339,7 @@ function api(tipo,dados={},signal){
 }
 
 function decodeJwt(t){try{return JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){return{}}}
-async function credential(resp){token=resp.credential;sessionStorage.setItem('preceptor_token',token);await enter()}
+async function credential(resp){token=resp.credential;sessionStorage.removeItem('preceptor_token');await enter()}
 
 async function enter(){
   try{
@@ -350,7 +353,7 @@ async function enter(){
     document.getElementById('app').classList.remove('hide');
     setDefaultPeriod();
     showView('frequencia');
-  }catch(e){sessionStorage.removeItem('preceptor_token');showLoginError(e.message)}
+  }catch(e){token='';profile=null;sessionStorage.removeItem('preceptor_token');showLoginError(e.message)}
 }
 
 function showLoginError(msg){document.getElementById('loginError').innerHTML='<div class="error">'+esc(msg)+'</div>'}
@@ -362,7 +365,7 @@ function showView(view){
   document.getElementById('view-'+view).classList.remove('hide');
   document.getElementById('tab-'+view).classList.add('active');
   if(view==='validacoes'&&!tasksLoaded)loadTasks();
-  if(view==='avaliacao'){loadEvaluationResidents();loadEvaluationExports()}
+  if(view==='avaliacao'){if(!evaluationResidents.length&&!evaluationRosterLoading)loadEvaluationResidents();loadEvaluationExports()}
   if(view==='apcs')renderApcs();
   if(view==='fichaepa')window.residPedFichaEpa.abrir(api);
   if(view==='frequencia'){if(!attendanceWeekStart)chooseAttendanceDay(manausDate());else renderAttendance()}
@@ -525,29 +528,31 @@ function renderAttendance(){
     af('afDailyBody').innerHTML=message?'<tr><td colspan="3">'+esc(message)+'</td></tr>':visible.map(r=>'<tr><th scope="row">'+info(r)+'</th>'+afTurnos.map(t=>{
       const k=attendanceKey(r.id,attendanceDay,t),v=attendanceCurrent(k);
       const suffix=attendanceDraft[k]?'*':'',state=attendanceStatusName(v);
+      if(attendanceDay>manausDate())return '<td><small>Data futura</small></td>';
       if(!attendanceDayAvailable(r,attendanceDay))return '<td><small class="muted">Módulo a conferir</small></td>';
-      const title=escAttr(r.nome+' · '+t+' · '+state);
+      const title=escAttr(r.nome+' · '+t+' · '+state+(suffix?' · Não salvo':''));
       return '<td><button type="button" class="af-cell" data-state="'+escAttr(v)+'" data-af-cycle="'+escAttr(r.id)+'" data-af-turno="'+t+'" aria-label="'+title+'" '+(attendanceBusy||v==='X'?'disabled':'')+'>'+attendanceIcon(v)+suffix+'</button>'+
         (v==='X'?'':'<button type="button" class="secondary af-late" data-af-id="'+escAttr(r.id)+'" data-af-turno="'+t+'" data-af-status="T" aria-pressed="'+String(v==='T')+'" '+(attendanceBusy?'disabled':'')+'>Atraso</button>')+'</td>';
     }).join('')+'</tr>').join('');
   }else{
     af('attendanceHead').innerHTML='<tr><th>Residente</th>'+days.map(d=>'<th><button type="button" class="secondary" data-af-jump="'+d+'">'+formatWeekDay(d)+'</button></th>').join('')+'</tr>';
     af('attendanceBody').innerHTML=msg?'<tr><td colspan="6">'+esc(msg)+'</td></tr>':visible.map(r=>{
-      const name='<div class="af-week-name" title="'+escAttr(r.nome)+'">'+esc(r.nome.trim().split(/\s+/)[0])+'</div>';
+      const name='<div class="af-week-name" title="'+escAttr(r.nome)+'">'+esc(r.nome)+'</div>';
       const blanks=days.some(d=>attendanceDayAvailable(r,d)&&afTurnos.some(t=>!attendanceCurrent(attendanceKey(r.id,d,t))));
-      const fill='<button type="button" class="af-week-fill" data-af-fill="'+escAttr(r.id)+'" aria-label="'+escAttr('Preencher apenas turnos sem registro da semana de '+r.nome)+'" '+(attendanceBusy||!blanks?'disabled':'')+'>✓ semana</button>';
+      const fill='<button type="button" class="af-week-fill" data-af-fill="'+escAttr(r.id)+'" aria-label="'+escAttr('Preencher apenas turnos sem registro da semana de '+r.nome)+'" '+(attendanceBusy||!blanks?'disabled':'')+'>Preencher vazios</button>';
       return '<tr><th scope="row">'+name+fill+'</th>'+days.map(d=>{
         const keys=afTurnos.map(t=>attendanceKey(r.id,d,t)), [m,t]=keys.map(attendanceCurrent);
+        if(d>manausDate())return '<td><small aria-label="Data futura">Futuro</small></td>';
         const v=!attendanceDayAvailable(r,d)||m==='X'||t==='X'?'X':m===t?m:'M',change=keys.some(key=>Object.hasOwn(attendanceDraft,key));
-        const title=escAttr(r.nome+' · '+label(d)+' · Manhã: '+attendanceStatusName(m)+' · Tarde: '+attendanceStatusName(t));
+        const title=escAttr(r.nome+' · '+label(d)+' · Manhã: '+attendanceStatusName(m)+' · Tarde: '+attendanceStatusName(t)+(change?' · Não salvo':''));
         return '<td><button type="button" class="af-cell" data-state="'+escAttr(v)+'" data-af-week="'+escAttr(r.id)+'" data-af-day="'+d+'" aria-label="'+title+'" '+(attendanceBusy||v==='X'?'disabled':'')+'>'+attendanceIcon(v)+(change?'*':'')+'</button></td>';
       }).join('')+'</tr>';
     }).join('');
   }
 }
-function attendanceIcon(v){return ({P:'✓',A:'×',T:'A',M:'◐',X:'!'})[v]||'○'}
+function attendanceIcon(v){return ({P:'P',A:'A',T:'T',M:'◐',X:'!'})[v]||'○'}
 function attendanceStatusName(v){return attendanceLabels[v]||(v==='X'?'Registro divergente':'Sem registro')}
-function attendanceDayAvailable(r,date){return !r.modulosPorData||!!r.modulosPorData[date]}
+function attendanceDayAvailable(r,date){return date<=manausDate()&&(!r.modulosPorData||!!r.modulosPorData[date])}
 function attendanceCanEdit(id,date){return !attendanceBusy&&attendanceReady&&attendanceVisibleResidents().some(r=>r.id===id&&attendanceDayAvailable(r,date))&&weekDays(attendanceWeekStart).includes(date)}
 function attendanceCycle(id,date,turno){
   if(!attendanceCanEdit(id,date)||!afTurnos.includes(turno))return;
@@ -618,11 +623,27 @@ async function saveAttendance(){
   const scope={...attendanceScope};
   const registros=Object.entries(attendanceDraft).map(([k,status])=>{const [residenteId,data,periodo]=JSON.parse(k);return{residenteId,data,periodo,status,anterior:attendanceSaved(k)}});
   if(!registros.length)return;
+  const roster=attendanceVisibleResidents();
+  if(registros.some(x=>!attendanceCanEdit(x.residenteId,x.data)||x.data>manausDate())){
+    toast('Revise as datas e o residente antes de salvar.',true);return;
+  }
+  const lines=registros.map(x=>{
+    const r=roster.find(item=>item.id===x.residenteId);
+    return r.nome+' ('+r.ano+') • '+x.data.split('-').reverse().join('/')+' • '+x.periodo+' • '+attendanceStatusName(x.anterior)+' → '+attendanceStatusName(x.status);
+  });
+  const edits=registros.filter(x=>x.anterior).length;
+  if(!confirm('Conferir '+registros.length+' turno(s), com '+edits+' substituição(ões)\n\n'+lines.join('\n')+'\n\nConfirmar envio?'))return;
+  const motivo=edits?prompt('Informe o motivo da retificação (sem dados de pacientes).')?.trim():'';
+  if(edits&&(!motivo||motivo.length>240)){toast('A retificação precisa de um motivo de até 240 caracteres.',true);return;}
   attendanceBusy=true;renderAttendance();
   try{
-    await api('frequencia_preceptor',{acao:'salvar',...scope,registros});
-    attendanceDraft=Object.create(null);toast('Frequência salva.');
-    await loadAttendance();if(af('attendanceMonthlyPanel').open)await loadAttendanceMonth();
+    await api('frequencia_preceptor',{acao:'salvar',...scope,registros,motivo});
+    await loadAttendance();
+    if(!attendanceReady||!registros.every(x=>attendanceSaved(attendanceKey(x.residenteId,x.data,x.periodo))===x.status)){
+      toast('Envio recebido, mas a conferência não terminou. Consulte a semana antes de reenviar.',true);return;
+    }
+    attendanceDraft=Object.create(null);toast('Frequência salva e conferida. Revise fichas anteriores após retificações.');
+    if(af('attendanceMonthlyPanel').open)await loadAttendanceMonth();
   }catch(e){toast(e.message,true)}
   finally{attendanceBusy=false;renderAttendance()}
 }
@@ -638,10 +659,51 @@ function exportarFrequencia(){
   baixarCsv('frequencia-residentes-'+attendanceWeekStart+'.csv',['Residente','Ano','Módulo','Data','Turno','Status'],list);
 }
 
-function renderEvaluation(){const groups=['Conhecimentos','Habilidades','Atitudes'];document.getElementById('evaluationItems').innerHTML=groups.map(g=>'<div class="eval-domain"><h3>'+g+'</h3>'+EVALUATION_ITEMS.map((item,i)=>item[0]!==g?'':'<div class="eval-item"><label>'+esc(item[1])+'</label><div class="eval-score"><input type="range" min="0" max="10" value="'+evaluationScores[i]+'" oninput="setEvaluationScore('+i+',this.value)"><b id="evalScore'+i+'">'+evaluationScores[i]+'</b></div></div>').join('')+'</div>').join('');updateEvaluationSummary()}
-function setEvaluationScore(i,v){evaluationScores[i]=Number(v);document.getElementById('evalScore'+i).textContent=v;updateEvaluationSummary()}
-function evaluationDomains(){const avg=k=>{const a=EVALUATION_ITEMS.map((x,i)=>x[2]===k?evaluationScores[i]:null).filter(x=>x!==null);return a.reduce((s,x)=>s+x,0)/a.length};return{conhecimentos:avg('conhecimentos'),habilidades:avg('habilidades'),atitudes:avg('atitudes')}}
-function updateEvaluationSummary(){const d=evaluationDomains(),f=(d.conhecimentos+d.habilidades+d.atitudes)/3;document.getElementById('evalFinal').textContent=f.toFixed(1);document.getElementById('evalConcept').textContent=f>=9?'Ótimo':f>=7?'Bom':f>=5?'Regular':'Insatisfatório'}
+function evaluationDirty(){
+  return evaluationScores.some(x=>x!==null)||!!af('evalObs').value.trim()||!!af('evalPeriod').value.trim();
+}
+function clearEvaluation(){
+  evaluationScores=Array(EVALUATION_ITEMS.length).fill(null);
+  af('evalObs').value='';af('evalPeriod').value='';
+  af('evalDate').value=manausDate();renderEvaluation();
+}
+function changeEvaluationTarget(yearChanged){
+  const year=af('evalYear'),person=af('evalResident');
+  if(evaluationSaving||evaluationDirty()&&!confirm('Descartar o rascunho atual para mudar de residente ou ano?')){
+    year.value=evaluationTarget.year;person.value=evaluationTarget.id;return;
+  }
+  if(yearChanged)person.value='';
+  evaluationTarget={year:year.value,id:person.value};
+  clearEvaluation();
+  if(yearChanged)return loadEvaluationResidents();
+  updateEvaluationResidentStatus();
+}
+function renderEvaluation(){
+  const groups=['Conhecimentos','Habilidades','Atitudes'];
+  const choices=Array.from({length:11},(_,n)=>'<option value="'+n+'">'+n+'</option>').join('');
+  af('evaluationItems').innerHTML=groups.map(g=>'<div class="eval-domain"><h3>'+g+'</h3>'+
+    EVALUATION_ITEMS.map((item,i)=>item[0]!==g?'':'<div class="eval-item"><label for="evalScore'+i+'">'+esc(item[1])+'</label>'+
+    '<select id="evalScore'+i+'" required onchange="setEvaluationScore('+i+',this.value)"><option value="">Não avaliado</option>'+choices+'</select></div>').join('')+'</div>').join('');
+  evaluationScores.forEach((v,i)=>{af('evalScore'+i).value=v??'';});
+  updateEvaluationSummary();
+}
+function setEvaluationScore(i,v){
+  evaluationScores[i]=/^(10|[0-9])$/.test(v)?Number(v):null;updateEvaluationSummary();
+}
+function evaluationDomains(){
+  const avg=k=>{
+    const a=EVALUATION_ITEMS.flatMap((x,i)=>x[2]===k?[evaluationScores[i]]:[]);
+    return a.every(Number.isInteger)?a.reduce((s,x)=>s+x,0)/a.length:null;
+  };
+  return {conhecimentos:avg('conhecimentos'),habilidades:avg('habilidades'),atitudes:avg('atitudes')};
+}
+function updateEvaluationSummary(){
+  const d=evaluationDomains(),missing=evaluationScores.filter(x=>x===null).length;
+  const f=(d.conhecimentos+d.habilidades+d.atitudes)/3;
+  af('evalFinal').textContent=missing?'—':ResidAcademic.grade(f);
+  af('evalConcept').textContent=missing?missing+' critério(s) sem nota':f>=9?'Ótimo':f>=7?'Bom':f>=5?'Regular':'Insatisfatório';
+  updateEvaluationResidentStatus();
+}
 function evaluationRosterForYear(){
   const year=document.getElementById('evalYear').value;
   return year?evaluationResidents.filter(r=>String(r.ano||'').trim().toUpperCase()===year):[];
@@ -650,9 +712,12 @@ function updateEvaluationResidentStatus(){
   const year=document.getElementById('evalYear'),select=document.getElementById('evalResident'),eligible=evaluationRosterForYear();
   const modulo=document.getElementById('evalModule');
   year.disabled=!profile||evaluationSaving;
+  const selected=eligible.find(r=>r.id===select.value);
+  document.getElementById('evalContext').textContent=selected?selected.nome+' • '+selected.ano+' • '+(modulo.selectedOptions?.[0]?.textContent||'Escolha o cenário')+' • '+af('evalDate').value.split('-').reverse().join('/'):'Selecione o residente antes de preencher a ficha.';
+  document.querySelectorAll('#evaluationItems select,#evalDate,#evalObs,#evalPeriod').forEach(el=>el.disabled=evaluationSaving||!selected);
   modulo.disabled=!evaluationModuleReady||evaluationSaving;
   select.disabled=evaluationRosterLoading||evaluationSaving||!eligible.length;
-  document.getElementById('saveEvaluation').disabled=evaluationRosterLoading||evaluationSaving||!modulo.value||!eligible.some(r=>r.id===select.value);
+  document.getElementById('saveEvaluation').disabled=evaluationRosterLoading||evaluationSaving||evaluationScores.includes(null)||!modulo.value||!eligible.some(r=>r.id===select.value);
 }
 function renderEvaluationResidents(){
   const year=document.getElementById('evalYear').value,select=document.getElementById('evalResident'),eligible=evaluationRosterForYear();
@@ -688,7 +753,25 @@ async function loadEvaluationResidents(){
     if(request===evaluationRosterRequest){evaluationRosterLoading=false;updateEvaluationResidentStatus();}
   }
 }
-async function saveEvaluation(){if(evaluationSaving)return;if(document.getElementById('evalObs').value.trim().length>300){toast('Use um comentário breve, com até 300 caracteres.',true);return}const residenteId=document.getElementById('evalResident').value,periodo=document.getElementById('evalPeriod').value.trim();const ano=document.getElementById('evalYear').value,modulo=document.getElementById('evalModule').value;if(evaluationRosterLoading||!evaluationRosterForYear().some(r=>r.id===residenteId)||!modulo||!periodo){toast('Selecione ano, residente e cenário, e informe o período.',true);return}const itens=EVALUATION_ITEMS.map((item,i)=>({codigo:'I'+String(i+1).padStart(2,'0'),dominio:item[2],texto:item[1],escore:evaluationScores[i]}));const b=document.getElementById('saveEvaluation'),txt=b.textContent;evaluationSaving=true;updateEvaluationResidentStatus();b.textContent='Salvando…';try{await api('avaliacao_preceptor',{seletor:'avaliacao-ano-v1',ano,modulo,residenteId,periodo,data:document.getElementById('evalDate').value,dominios:evaluationDomains(),itens,obs:document.getElementById('evalObs').value.trim()});toast('Avaliação registrada com sucesso.');document.getElementById('evalPeriod').value='';document.getElementById('evalObs').value='';evaluationScores=[7,7,7,7,7,7,7,7,7];renderEvaluation();await loadEvaluationExports()}catch(e){toast(e.message,true)}finally{evaluationSaving=false;b.textContent=txt;updateEvaluationResidentStatus()}}
+async function saveEvaluation(){
+  if(evaluationSaving)return;
+  const residenteId=af('evalResident').value,ano=af('evalYear').value,modulo=af('evalModule').value;
+  const periodo=af('evalPeriod').value.trim(),data=af('evalDate').value,obs=af('evalObs').value.trim();
+  const person=evaluationRosterForYear().find(r=>r.id===residenteId);
+  if(obs.length>300)return toast('Use um comentário breve, com até 300 caracteres.',true);
+  if(evaluationRosterLoading||!person||!modulo||!periodo||evaluationTarget.id!==residenteId||evaluationTarget.year!==ano)return toast('Confira o ano, o residente, o cenário e o período.',true);
+  if(!ResidAcademic.valid(data)||data>manausDate())return toast('Escolha uma data válida até hoje em Manaus.',true);
+  if(!evaluationScores.every(n=>Number.isInteger(n)&&n>=0&&n<=10))return toast('Atribua as nove notas. Zero é uma nota válida.',true);
+  if(!confirm('Salvar avaliação de '+person.nome+' ('+ano+')?\n'+af('evalModule').selectedOptions[0].textContent+' • '+periodo+' • '+data.split('-').reverse().join('/')+'\nNotas: '+evaluationScores.join(', ')+'\nMédia: '+af('evalFinal').textContent+'\n'+obs))return;
+  const itens=EVALUATION_ITEMS.map((item,i)=>({codigo:'I'+String(i+1).padStart(2,'0'),dominio:item[2],texto:item[1],escore:evaluationScores[i]}));
+  const b=af('saveEvaluation'),txt=b.textContent;
+  evaluationSaving=true;updateEvaluationResidentStatus();b.textContent='Salvando…';
+  try{
+    await api('avaliacao_preceptor',{seletor:'avaliacao-ano-v1',ano,modulo,residenteId,periodo,data,dominios:evaluationDomains(),itens,obs});
+    clearEvaluation();toast('Avaliação registrada com sucesso.');await loadEvaluationExports();
+  }catch(e){toast(e.message+' Confira o histórico antes de reenviar.',true);}
+  finally{evaluationSaving=false;b.textContent=txt;updateEvaluationResidentStatus();}
+}
 
 function manausDate(){
   const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Manaus',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
@@ -837,7 +920,7 @@ function doneCard(v){return '<div class="card done-card"><div class="meta"><span
 function choose(btn){document.querySelectorAll('.choice[data-id="'+CSS.escape(btn.dataset.id)+'"]').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');selected[btn.dataset.id]=btn.dataset.value}
 async function submitTask(id,btn){if(!selected[id]){toast('Selecione uma opção.',true);return}btn.disabled=true;btn.textContent='Enviando…';try{await api('responder_validacao',{id:id,status:selected[id],observacao:document.getElementById('obs-'+id).value});await loadTasks();toast('Validação enviada.')}catch(e){toast(e.message,true);btn.disabled=false;btn.textContent='Enviar validação'}}
 
-function logout(){token='';profile=null;sessionStorage.removeItem('preceptor_token');google.accounts.id.disableAutoSelect();location.reload()}
+function logout(){if(evaluationSaving||attendanceBusy||window.residPedFichaEpa?.busy())return toast('Aguarde a confirmação antes de sair.',true);if((evaluationDirty()||Object.keys(attendanceDraft).length||window.residPedFichaEpa?.dirty())&&!confirm('Descartar os rascunhos e sair?'))return;token='';profile=null;sessionStorage.removeItem('preceptor_token');google.accounts.id.disableAutoSelect();location.reload()}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function escAttr(s){return esc(s)}
 function jsString(s){return esc(String(s??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r/g,'').replace(/\n/g,'\\n'))}
@@ -846,9 +929,9 @@ function toast(message,isError=false){const el=document.getElementById('toast');
 window.onload=()=>{
   google.accounts.id.initialize({client_id:CLIENT_ID,callback:credential});
   google.accounts.id.renderButton(document.getElementById('googleBtn'),{theme:'outline',size:'large',text:'signin_with',locale:'pt-BR',width:300});
-  const saved=sessionStorage.getItem('preceptor_token');if(saved){token=saved;enter()}
+  sessionStorage.removeItem('preceptor_token');
   setInterval(()=>{if(token&&currentView==='validacoes')loadTasks()},60000);
-  document.getElementById('evalDate').value=manausDate();renderEvaluation();
+  af('evalDate').value=af('evalDate').max=manausDate();af('evalDate').onchange=updateEvaluationResidentStatus;renderEvaluation();
 };
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>

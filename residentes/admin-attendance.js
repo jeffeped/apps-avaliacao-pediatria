@@ -32,11 +32,11 @@
         <p>O período do mês atual termina hoje, pela data de Manaus. Sábados e domingos só entram quando selecionados. Marque ou desmarque os dias conforme a escala.</p>
         <div class="frequency-filters"><label>Situação a aplicar<select data-value><option value="">Selecione a situação</option><option value="P">Presença</option><option value="A">Falta (ausência)</option><option value="T">Atraso</option></select></label>
         <label>Turnos<select data-shifts><option value="both">Manhã e tarde</option><option value="morning">Manhã</option><option value="afternoon">Tarde</option></select></label>
-        <button data-apply>Aplicar aos dias selecionados</button></div>
+        <button data-apply>Preencher só turnos vazios</button></div>
         <p data-selection role="status"></p><div data-calendar class="attendance-calendar"></div>
         <button data-review>Revisar lançamento</button>
         <section data-preview hidden class="attendance-review"><h3>Conferir antes de salvar</h3><p data-summary></p>
-        <div data-changes></div><p>Salvar altera somente os turnos listados do residente selecionado. Os outros residentes e os outros meses são preservados.</p>
+        <div data-changes></div><label data-reason-box hidden>Motivo da retificação, sem dados de pacientes<input data-reason maxlength="240"></label><p>Salvar altera somente os turnos listados do residente selecionado. Os outros residentes e os outros meses são preservados.</p>
         <label><input data-confirm type="checkbox"> Conferi o residente, as datas e os turnos, inclusive a substituição de registros anteriores.</label>
         <div class="frequency-actions"><button data-save disabled>Salvar frequência no cadastro central</button></div></section>
       </div></div><p data-status role="status" aria-live="polite"></p></section>`;
@@ -115,11 +115,13 @@
       const counts={};for(const c of list)counts[labels[c.after]]=(counts[labels[c.after]]||0)+1;
       el('summary').textContent=r.name+' · '+r.year+' · '+pending.month+': '+new Set(list.map(c=>c.day)).size+' dia(s), '+list.length+' turno(s). '+Object.entries(counts).map(([label,n])=>label+': '+n).join('; ')+'. '+list.filter(c=>c.before!=='').length+' registro(s) anterior(es) serão substituídos.';
       el('changes').innerHTML='<ul>'+list.map(c=>'<li>'+br(c.day)+' · '+(c.shift==='morning'?'Manhã':'Tarde')+': '+esc(labels[c.before]||c.before)+' → '+esc(labels[c.after])+'</li>').join('')+'</ul>';
+      el('reason').value='';el('reason-box').hidden=!list.some(c=>c.before);
       el('preview').hidden=false;el('status').textContent='Revise os lançamentos abaixo e confirme antes de salvar.';
     }
     async function save(){
       if(busy||!pending||!el('confirm').checked||!credential())return;
-      const plan=clone(pending),token=credential(),version=request;
+      const plan=clone(pending),token=credential(),version=request,motivo=el('reason').value.trim();
+      if(plan.list.some(c=>c.before)&&!motivo){el('status').textContent='Informe o motivo da retificação antes de confirmar.';return;}
       if(plan.list.some(c=>c.day>today())){invalidate();el('status').textContent='Revise as datas novamente.';return;}
       setBusy(true);el('status').textContent='Conferindo a revisão do cadastro central…';let sent=false;
       try{
@@ -134,7 +136,7 @@
           if(!r.attendance[c.day])r.attendance[c.day]={};r.attendance[c.day][c.shift]=c.after||null;
         }
         el('status').textContent='Salvando a frequência no cadastro central…';sent=true;
-        await supervisionApi({acao:'salvar',app,revisao:plan.revision},'cadastros_admin');
+        await supervisionApi({acao:'salvar',app,revisao:plan.revision,motivo},'cadastros_admin');
         // O cadastro local não é substituído; seus rascunhos e envios pendentes são preservados.
         window.ResidPedSecurity?.invalidateRevision();
         if(version!==request||token!==credential())return;
@@ -183,7 +185,7 @@
     el('apply').onclick=()=>{
       invalidate();const value=el('value').value;
       if(!selected.size||!value){el('status').textContent='Selecione os dias e a situação a aplicar.';return;}
-      for(const day of selected)if(day<=today())for(const shift of el('shifts').value==='both'?['morning','afternoon']:[el('shifts').value])draft[day][shift]=value;
+      for(const day of selected)if(day<=today())for(const shift of el('shifts').value==='both'?['morning','afternoon']:[el('shifts').value])if(!draft[day][shift])draft[day][shift]=value;
       render();
     };
     el('calendar').onchange=event=>{

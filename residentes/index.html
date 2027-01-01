@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<script src="../shared/academic-year.js"></script>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="admin-evaluations.js?v=18" defer></script>
+<script src="admin-evaluations.js?v=30" defer></script>
 <script src="admin-residency-dashboard.js" defer></script>
-<script src="admin-epa3.js?v=17" defer></script>
+<script src="admin-epa3.js?v=30" defer></script>
 <link rel="stylesheet" href="admin-residency-dashboard.css">
-<script src="admin-resident-feedback.js" defer></script><script src="../shared/attendance-records.js" defer></script><script src="admin-security.js" defer></script><script src="../portal-preceptor/vendor/pdf-lib.min.js" defer></script><script src="../portal-preceptor/evaluation-pdf.js?v=29" defer></script><script src="../portal-preceptor/attendance-pdf.js" defer></script><script src="admin-attendance-pdf.js" defer></script><script src="admin-attendance.js" defer></script><link rel="stylesheet" href="../shared/attendance-records.css">
+<script src="admin-resident-feedback.js" defer></script><script src="../shared/attendance-records.js" defer></script><script src="admin-security.js" defer></script><script src="../portal-preceptor/vendor/pdf-lib.min.js" defer></script><script src="../portal-preceptor/evaluation-pdf.js?v=30" defer></script><script src="../portal-preceptor/attendance-pdf.js" defer></script><script src="admin-attendance-pdf.js" defer></script><script src="admin-attendance.js" defer></script><script src="admin-start.js?v=30" defer></script><link rel="stylesheet" href="../shared/attendance-records.css">
 <meta name="theme-color" content="#006B3F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -209,7 +210,7 @@ textarea{resize:none;height:80px}
 .score-item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
 .score-label{font-size:12px;font-weight:600;color:var(--texto);margin-bottom:8px;line-height:1.4}
 .score-row{display:flex;align-items:center;gap:10px}
-.score-slider{-webkit-appearance:none;appearance:none;flex:1;height:6px;border-radius:3px;outline:none;background:var(--cinza-m);cursor:pointer}
+.score-slider{-webkit-appearance:none;appearance:none;flex:1;min-height:44px;border-radius:8px;border:1px solid var(--cinza-m);background:white;font:inherit;padding:8px;cursor:pointer}
 .score-slider::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--verde);cursor:pointer;box-shadow:0 2px 6px rgba(0,107,63,.4)}
 .score-val{min-width:38px;text-align:center;font-size:16px;font-weight:800;color:var(--verde);background:rgba(0,107,63,.08);border-radius:8px;padding:3px 6px}
 .score-val.medio{color:var(--amarelo);background:rgba(245,166,35,.12)}
@@ -324,12 +325,12 @@ textarea{resize:none;height:80px}
 </style>
 <link rel="stylesheet" href="admin-evaluations.css">
 </head>
-<body>
+<body><aside style="padding:8px;text-align:center;background:#fef3c7;color:#5a3500;font:600 14px system-ui">Homologação v30 · use apenas dados fictícios</aside>
 <section class="security-sync" aria-label="Sincronização administrativa">
-<div class="security-sync-title">Cadastro e sincronização</div>
+<div class="security-sync-title">Cadastro e sincronização • v30</div>
 <div id="security-sync-status" role="status">Entre com a conta da coordenação para sincronizar.</div>
 <div class="security-controls"><button id="security-login">Entrar</button><button id="security-review">Conferir cadastro central</button><button id="security-logout" hidden>Sair</button></div>
-<details><summary>Alterações preservadas e ponto</summary><div class="security-tools"><button id="security-preserved">Baixar alterações preservadas</button><a href="../portal-residente/">Ponto no Portal do Residente</a></div></details>
+<details><summary>Alterações preservadas e ponto</summary><div class="security-tools"><button id="security-preserved" disabled>Baixar cópia administrativa local</button><a href="../portal-residente/">Ponto no Portal do Residente</a></div></details>
 </section>
 
 <!-- SPLASH -->
@@ -355,14 +356,14 @@ textarea{resize:none;height:80px}
     <button class="hbtn" id="btn-sync" onclick="syncData()">↑ Sync</button>
   </div>
   <div class="tab-bar">
-    <button class="tab-btn active" data-screen="home" onclick="showScreen('home',this)"><span class="ti">🏠</span>Início</button>
+    <button class="tab-btn active" data-screen="home" onclick="showScreen('home',this)"><span class="ti">🏠</span>Frequência local</button>
     <button class="tab-btn" data-screen="supervisao" onclick="showScreen('supervisao',this)"><span class="ti">📑</span>Supervisão</button>
     <button class="tab-btn" data-screen="turma" onclick="showScreen('turma',this)"><span class="ti">👥</span>Residentes</button>
     <button class="tab-btn" data-screen="ponto" onclick="showScreen('ponto',this)"><span class="ti">📍</span>Ponto</button>
     <button class="tab-btn" data-screen="avaliacao" onclick="showScreen('avaliacao',this)"><span class="ti">📋</span>Avaliação</button>
     <button class="tab-btn" data-screen="historico" onclick="showScreen('historico',this)"><span class="ti">📊</span>Histórico</button>
     <button class="tab-btn" data-screen="feedback" onclick="showScreen('feedback',this)"><span class="ti">💬</span>Feedback</button>
-    <button class="tab-btn" data-screen="dashboard" onclick="showScreen('dashboard',this)"><span class="ti">📈</span>Dashboard</button>
+    <button class="tab-btn" data-screen="dashboard" onclick="showScreen('dashboard',this)"><span class="ti">📈</span>Indicadores locais</button>
     <button class="tab-btn" data-screen="config" onclick="showScreen('config',this)"><span class="ti">⚙️</span>Config</button>
   </div>
 </div>
@@ -370,7 +371,7 @@ textarea{resize:none;height:80px}
 <!-- ============================================================ -->
 <!-- TELA: INÍCIO (frequência diária) -->
 <!-- ============================================================ -->
-<div id="screen-home" class="screen active">
+<div id="screen-home" class="screen">
   <div class="sec-hdr verde">
     <h2>📅 Frequência</h2>
     <p id="home-hdr-sub">Marque a presença dos residentes</p>
@@ -389,8 +390,8 @@ textarea{resize:none;height:80px}
     <div id="weekly-attendance">
       <div class="day-header"><div class="day-date" id="home-week-label">–</div><div class="day-nav"><button class="day-nav-btn" onclick="changeWeek(-1)">‹</button><button class="day-nav-btn" onclick="changeWeek(0)" style="font-size:11px;font-weight:700">Atual</button><button class="day-nav-btn" onclick="changeWeek(1)">›</button></div></div>
       <div style="overflow-x:auto"><table class="week-table"><thead id="home-week-head"></thead><tbody id="home-week-body"></tbody></table></div>
-      <div class="weekly-actions"><button class="btn btn-primary btn-sm" onclick="markAllWeek('P')">✓ Todos presentes</button><button class="btn btn-secondary btn-sm" onclick="markAllWeek(null)">○ Limpar semana</button></div>
-      <div style="margin-top:8px;font-size:9px;color:var(--cinza-e);line-height:1.5">Toque em um dia para alternar presente, falta, atraso ou sem registro. Use <strong>Dia / turnos</strong> para ajustar apenas manhã ou tarde.</div>
+      <div class="weekly-actions"><button class="btn btn-primary btn-sm" onclick="markAllWeek('P')">P nos turnos vazios</button><button class="btn btn-secondary btn-sm" onclick="markAllWeek(null)">○ Limpar semana</button></div>
+      <div style="margin-top:8px;font-size:9px;color:var(--cinza-e);line-height:1.5">Toque em um dia sem registro para marcar presença. Se já houver marcação, o dia abre por turno. Use <strong>Dia / turnos</strong> para ajustar apenas manhã ou tarde.</div>
     </div>
 
     <!-- Day nav -->
@@ -416,8 +417,8 @@ textarea{resize:none;height:80px}
       </table>
     </div>
     <div style="margin-top:10px;display:flex;gap:8px">
-      <button class="btn btn-primary btn-sm" onclick="markAllDay('P')" style="flex:1;padding:10px;font-size:12px">✓ Todos Presentes</button>
-      <button class="btn btn-secondary btn-sm" onclick="markAllDay('A')" style="flex:1;padding:10px;font-size:12px">✕ Todos Ausentes</button>
+      <button class="btn btn-primary btn-sm" onclick="markAllDay('P')" style="flex:1;padding:10px;font-size:12px">P nos vazios</button>
+      <button class="btn btn-secondary btn-sm" onclick="markAllDay('A')" style="flex:1;padding:10px;font-size:12px">A nos vazios</button>
       <button class="btn btn-secondary btn-sm" onclick="markAllDay(null)" style="flex:1;padding:10px;font-size:12px">○ Limpar</button>
     </div>
     </div>
@@ -521,8 +522,8 @@ textarea{resize:none;height:80px}
     <div class="score-item">
       <div class="score-label">Apreendeu os pressupostos teóricos relacionados à prática profissional</div>
       <div class="score-row">
-        <input type="range" class="score-slider" min="0" max="10" value="7" data-domain="conhecimentos" oninput="updateScore(this)">
-        <div class="score-val" id="val-c1">7</div>
+        <select class="score-slider" data-domain="conhecimentos" onchange="updateScore(this)"><option value="">Não avaliado</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
+        <div class="score-val" id="val-c1">–</div>
       </div>
     </div>
   </div>
@@ -536,8 +537,8 @@ textarea{resize:none;height:80px}
     <div class="score-item">
       <div class="score-label">Realizou com segurança procedimentos de prevenção, diagnóstico e tratamento nas práticas clínicas e/ou cirúrgicas</div>
       <div class="score-row">
-        <input type="range" class="score-slider" min="0" max="10" value="7" data-domain="habilidades" oninput="updateScore(this)">
-        <div class="score-val" id="val-h1">7</div>
+        <select class="score-slider" data-domain="habilidades" onchange="updateScore(this)"><option value="">Não avaliado</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
+        <div class="score-val" id="val-h1">–</div>
       </div>
     </div>
   </div>
@@ -551,50 +552,50 @@ textarea{resize:none;height:80px}
     <div class="score-item">
       <div class="score-label">Foi pontual, assíduo e cumpriu o horário destinado às atividades da residência</div>
       <div class="score-row">
-        <input type="range" class="score-slider" min="0" max="10" value="7" data-domain="atitudes" oninput="updateScore(this)">
-        <div class="score-val" id="val-a1">7</div>
+        <select class="score-slider" data-domain="atitudes" onchange="updateScore(this)"><option value="">Não avaliado</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
+        <div class="score-val" id="val-a1">–</div>
       </div>
     </div>
     <div class="score-item">
       <div class="score-label">Identificou problemas e propôs soluções para o bom funcionamento do setor</div>
       <div class="score-row">
-        <input type="range" class="score-slider" min="0" max="10" value="7" data-domain="atitudes" oninput="updateScore(this)">
-        <div class="score-val" id="val-a2">7</div>
+        <select class="score-slider" data-domain="atitudes" onchange="updateScore(this)"><option value="">Não avaliado</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
+        <div class="score-val" id="val-a2">–</div>
       </div>
     </div>
     <div class="score-item">
       <div class="score-label">Esteve disponível para executar atividades e procedimentos conforme a necessidade dos pacientes</div>
       <div class="score-row">
-        <input type="range" class="score-slider" min="0" max="10" value="7" data-domain="atitudes" oninput="updateScore(this)">
-        <div class="score-val" id="val-a3">7</div>
+        <select class="score-slider" data-domain="atitudes" onchange="updateScore(this)"><option value="">Não avaliado</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
+        <div class="score-val" id="val-a3">–</div>
       </div>
     </div>
     <div class="score-item">
       <div class="score-label">Relacionou-se com o paciente de forma cordial e respeitosa, explicando as condutas adotadas</div>
       <div class="score-row">
-        <input type="range" class="score-slider" min="0" max="10" value="7" data-domain="atitudes" oninput="updateScore(this)">
-        <div class="score-val" id="val-a4">7</div>
+        <select class="score-slider" data-domain="atitudes" onchange="updateScore(this)"><option value="">Não avaliado</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
+        <div class="score-val" id="val-a4">–</div>
       </div>
     </div>
     <div class="score-item">
       <div class="score-label">Relacionou-se com os preceptores e demais profissionais com cordialidade e respeito</div>
       <div class="score-row">
-        <input type="range" class="score-slider" min="0" max="10" value="7" data-domain="atitudes" oninput="updateScore(this)">
-        <div class="score-val" id="val-a5">7</div>
+        <select class="score-slider" data-domain="atitudes" onchange="updateScore(this)"><option value="">Não avaliado</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
+        <div class="score-val" id="val-a5">–</div>
       </div>
     </div>
     <div class="score-item">
       <div class="score-label">Relacionou-se com os outros residentes de forma cordial, respeitando as diferenças individuais</div>
       <div class="score-row">
-        <input type="range" class="score-slider" min="0" max="10" value="7" data-domain="atitudes" oninput="updateScore(this)">
-        <div class="score-val" id="val-a6">7</div>
+        <select class="score-slider" data-domain="atitudes" onchange="updateScore(this)"><option value="">Não avaliado</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
+        <div class="score-val" id="val-a6">–</div>
       </div>
     </div>
     <div class="score-item">
       <div class="score-label">Sessão Anátomo-clínica (participação e desempenho)</div>
       <div class="score-row">
-        <input type="range" class="score-slider" min="0" max="10" value="7" data-domain="atitudes" oninput="updateScore(this)">
-        <div class="score-val" id="val-a7">7</div>
+        <select class="score-slider" data-domain="atitudes" onchange="updateScore(this)"><option value="">Não avaliado</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
+        <div class="score-val" id="val-a7">–</div>
       </div>
     </div>
   </div>
@@ -850,7 +851,7 @@ textarea{resize:none;height:80px}
 <!-- ============================================================ -->
 <div id="screen-dashboard" class="screen">
   <div class="sec-hdr escuro">
-    <h2>📈 Dashboard</h2>
+    <h2>📈 Indicadores deste aparelho</h2>
     <p>Indicadores locais e consultas da coordenação</p>
   </div>
   <div class="card"><div class="card-title">📑 Supervisão dos residentes</div><p class="supervision-muted">Consulte avaliações, fichas de frequência, autoavaliações e avaliações anônimas dos módulos.</p><button class="btn btn-primary" onclick="showScreen('supervisao')" style="margin-top:12px">Abrir supervisão</button></div>
@@ -879,7 +880,7 @@ textarea{resize:none;height:80px}
     <div id="dash-alertas"></div>
   </div>
   <div style="padding:12px">
-    <button class="btn btn-danger" onclick="limparTodosDados()">🗑️ Limpar Todos os Dados</button>
+    <button class="btn btn-danger" onclick="limparTodosDados()">Remover dados administrativos deste aparelho</button>
   </div>
 </div>
 
@@ -1138,7 +1139,7 @@ function uid() { return Date.now().toString(36) + Math.random().toString(36).sli
 // ============================================================
 const WD = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const MO = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-function isoToday() { return new Date().toISOString().split('T')[0]; }
+function isoToday() { return ResidAcademic.today(); }
 function fmtDate(d) { const dt=new Date(d+'T12:00:00'); return WD[dt.getDay()]+' '+dt.getDate()+' '+MO[dt.getMonth()]; }
 function fmtDateFull(d) { const dt=new Date(d+'T12:00:00'); return ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][dt.getDay()]; }
 function fmtBR(d) { return d ? d.split('-').reverse().join('/') : '–'; }
@@ -1163,6 +1164,10 @@ function showToast(msg, tipo='s') {
 // NAV
 // ============================================================
 function showScreen(name, btn) {
+  if(name!=='supervisao'&&!window.ResidPedSecurity?.unlocked()){
+    showToast('Entre com a conta da coordenação para abrir a área local.','e');
+    name='supervisao';btn=null;
+  }
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('screen-'+name).classList.add('active');
@@ -1248,12 +1253,49 @@ function setAttendanceMode(mode){attendanceMode=mode;document.getElementById('we
 function startOfWeek(date){const dt=new Date(date+'T12:00:00'),offset=dt.getDay()===0?-6:1-dt.getDay();dt.setDate(dt.getDate()+offset);return dt.toISOString().split('T')[0]}
 function currentWeekDays(){const monday=startOfWeek(currentDay||isoToday());return [0,1,2,3,4].map(n=>addDays(monday,n))}
 function changeWeek(dir){currentDay=dir===0?isoToday():addDays(startOfWeek(currentDay),dir*7);renderHome()}
-function isModuleDay(day){const p=APP.programas[homeYear]||{};return(!p.startDate||day>=p.startDate)&&(!p.endDate||day<=p.endDate)}
+function isModuleDay(day){const p=APP.programas[homeYear]||{};return day<=isoToday()&&(!p.startDate||day>=p.startDate)&&(!p.endDate||day<=p.endDate)}
 function combinedAttendance(att){const m=['P','A','T'].includes(att&&att.morning)?att.morning:'',a=['P','A','T'].includes(att&&att.afternoon)?att.afternoon:'';if(!m&&!a)return{value:'',text:'○'};if(m===a)return{value:m||'',text:m==='P'?'✓':m==='A'?'✕':'⏱'};return{value:'M',text:'◐'}}
-function renderWeekAttendance(){const days=currentWeekDays(),first=new Date(days[0]+'T12:00:00'),last=new Date(days[4]+'T12:00:00'),label=document.getElementById('home-week-label');if(label)label.textContent=`${first.getDate()}/${first.getMonth()+1} a ${last.getDate()}/${last.getMonth()+1}`;const head=document.getElementById('home-week-head');if(head)head.innerHTML='<tr><th>Residente</th>'+days.map((d,i)=>`<th>${['Seg','Ter','Qua','Qui','Sex'][i]}<span class="week-day-num">${d.slice(8,10)}/${d.slice(5,7)}</span></th>`).join('')+'</tr>';const body=document.getElementById('home-week-body');if(!body)return;const ids=Object.keys(APP.residentes[homeYear]||{});if(!ids.length){body.innerHTML=`<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--cinza-e)">Nenhum residente em ${homeYear}.</td></tr>`;return}body.innerHTML=ids.map(id=>{const r=APP.residentes[homeYear][id],cells=days.map(d=>{const ok=isModuleDay(d),state=combinedAttendance((r.attendance||{})[d]||{});return`<td><button class="week-att-btn ${state.value} ${ok?'':'out'}" ${ok?`onclick="cycleWeekDay(${jsArg(homeYear)},${jsArg(id)},${jsArg(d)})"`:'disabled'}>${state.text}</button></td>`}).join('');return`<tr><td><div class="week-resident" title="${escapeHtml(r.name)}">${escapeHtml(r.name.split(' ')[0])}</div><button class="week-resident-action" onclick="markResidentWeek(${jsArg(id)},'P')">✓ semana</button></td>${cells}</tr>`}).join('')}
-function cycleWeekDay(year,id,day){const r=APP.residentes[year]&&APP.residentes[year][id];if(!r)return;if(!r.attendance)r.attendance={};const state=combinedAttendance(r.attendance[day]||{}).value,next=state===''?'P':state==='P'?'A':state==='A'?'T':null;r.attendance[day]={morning:next,afternoon:next};saveApp();renderWeekAttendance();renderHomeSummary()}
-function markResidentWeek(id,val){const r=APP.residentes[homeYear]&&APP.residentes[homeYear][id];if(!r)return;if(!r.attendance)r.attendance={};currentWeekDays().filter(isModuleDay).forEach(d=>{r.attendance[d]={morning:val,afternoon:val}});saveApp();renderWeekAttendance();renderHomeSummary()}
-function markAllWeek(val){Object.keys(APP.residentes[homeYear]||{}).forEach(id=>{const r=APP.residentes[homeYear][id];if(!r.attendance)r.attendance={};currentWeekDays().filter(isModuleDay).forEach(d=>{r.attendance[d]={morning:val,afternoon:val}})});saveApp();renderWeekAttendance();renderHomeSummary();showToast(val==='P'?'✓ Semana marcada como presente':'Semana limpa','s')}
+function renderWeekAttendance(){const days=currentWeekDays(),first=new Date(days[0]+'T12:00:00'),last=new Date(days[4]+'T12:00:00'),label=document.getElementById('home-week-label');if(label)label.textContent=`${first.getDate()}/${first.getMonth()+1} a ${last.getDate()}/${last.getMonth()+1}`;const head=document.getElementById('home-week-head');if(head)head.innerHTML='<tr><th>Residente</th>'+days.map((d,i)=>`<th>${['Seg','Ter','Qua','Qui','Sex'][i]}<span class="week-day-num">${d.slice(8,10)}/${d.slice(5,7)}</span></th>`).join('')+'</tr>';const body=document.getElementById('home-week-body');if(!body)return;const ids=Object.keys(APP.residentes[homeYear]||{});if(!ids.length){body.innerHTML=`<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--cinza-e)">Nenhum residente em ${homeYear}.</td></tr>`;return}body.innerHTML=ids.map(id=>{const r=APP.residentes[homeYear][id],cells=days.map(d=>{const ok=isModuleDay(d),state=combinedAttendance((r.attendance||{})[d]||{});return`<td><button class="week-att-btn ${state.value} ${ok?'':'out'}" ${ok?`onclick="cycleWeekDay(${jsArg(homeYear)},${jsArg(id)},${jsArg(d)})"`:'disabled'}>${state.text}</button></td>`}).join('');return`<tr><td><div class="week-resident" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</div><button class="week-resident-action" onclick="markResidentWeek(${jsArg(id)},'P')">P nos vazios</button></td>${cells}</tr>`}).join('')}
+function editLocalSlots(ids,days,value,onlyShift){
+  const changes=[],year=homeYear;
+  if(![null,'P','A','T'].includes(value))return;
+  for(const id of ids){
+    const resident=APP.residentes[year]?.[id];if(!resident)continue;
+    for(const day of days){
+      if(!ResidAcademic.valid(day)||!isModuleDay(day))continue;
+      for(const shift of onlyShift?[onlyShift]:['morning','afternoon']){
+        const before=resident.attendance?.[day]?.[shift]??null;
+        if(before===value||(!onlyShift&&value!==null&&before!==null))continue;
+        changes.push({id,day,shift,before,name:resident.name});
+      }
+    }
+  }
+  if(!changes.length){showToast('Nenhum turno elegível. Verifique a escala e a data.','e');return;}
+  const labels={P:'Presença',A:'Falta',T:'Atraso'};
+  const summary=changes.map(c=>c.name+' • '+fmtBR(c.day)+' • '+(c.shift==='morning'?'Manhã':'Tarde')+' • '+(labels[c.before]||'Vazio')+' → '+(labels[value]||'Vazio'));
+  if(!confirm('Alterar '+summary.length+' turno(s) neste aparelho? '+year+'\n'+summary.join('\n')+'\nA publicação no cadastro central exige conferência separada.'))return;
+  const previous=APP;
+  APP=JSON.parse(JSON.stringify(previous));
+  for(const c of changes){
+    const person=APP.residentes[year][c.id];
+    person.attendance??={};person.attendance[c.day]??={};
+    person.attendance[c.day][c.shift]=value;
+  }
+  try{localStorage.setItem(KEY,JSON.stringify(APP));}
+  catch{APP=previous;showToast('Espaço insuficiente. Nenhuma alteração foi salva.','e');return;}
+  renderHome();showToast('Salvo neste aparelho. Confira o cadastro central antes de sincronizar.');
+}
+function cycleWeekDay(year,id,day){
+  if(year!==homeYear||!isModuleDay(day))return;
+  const item=APP.residentes[year]?.[id];if(!item)return;
+  const slot=item.attendance?.[day];
+  if(slot?.morning!=null||slot?.afternoon!=null){
+    currentDay=day;setAttendanceMode('day');return;
+  }
+  editLocalSlots([id],[day],'P');
+}
+function markResidentWeek(id,val){editLocalSlots([id],currentWeekDays(),val);}
+function markAllWeek(val){editLocalSlots(Object.keys(APP.residentes[homeYear]||{}),currentWeekDays(),val);}
 
 function renderDayLabel() {
   const el=document.getElementById('home-day-label');
@@ -1301,46 +1343,21 @@ function renderHomeAttTable() {
     const mV=['P','A','T'].includes(att.morning)?att.morning:'', aV=['P','A','T'].includes(att.afternoon)?att.afternoon:'';
     const mT=mV==='P'?'✓':mV==='A'?'✕':mV==='T'?'⏱':'○';
     const aT=aV==='P'?'✓':aV==='A'?'✕':aV==='T'?'⏱':'○';
-    const firstName=r.name.split(' ')[0];
+    const firstName=r.name;
     return `<tr>
       <td title="${escapeHtml(r.name)}"><span style="font-size:12px">${escapeHtml(firstName)}</span></td>
-      <td><button id="ab-m-${escapeHtml(id)}" class="att-btn ${mV||''}" onclick="cycleAtt(${jsArg(homeYear)},${jsArg(id)},'morning')">${mT}</button></td>
-      <td><button id="ab-a-${escapeHtml(id)}" class="att-btn ${aV||''}" onclick="cycleAtt(${jsArg(homeYear)},${jsArg(id)},'afternoon')">${aT}</button></td>
+      <td><button id="ab-m-${escapeHtml(id)}" ${isModuleDay(currentDay)?"":"disabled"} class="att-btn ${mV||''}" onclick="cycleAtt(${jsArg(homeYear)},${jsArg(id)},'morning')">${mT}</button></td>
+      <td><button id="ab-a-${escapeHtml(id)}" ${isModuleDay(currentDay)?"":"disabled"} class="att-btn ${aV||''}" onclick="cycleAtt(${jsArg(homeYear)},${jsArg(id)},'afternoon')">${aT}</button></td>
     </tr>`;
   }).join('');
 }
 
-function cycleAtt(year, id, period) {
-  if(!APP.residentes[year]||!APP.residentes[year][id]) return;
-  if(!APP.residentes[year][id].attendance) APP.residentes[year][id].attendance={};
-  if(!APP.residentes[year][id].attendance[currentDay])
-    APP.residentes[year][id].attendance[currentDay]={morning:null,afternoon:null};
-  const cur=APP.residentes[year][id].attendance[currentDay][period];
-  // cycle: null → P → A → T → null
-  APP.residentes[year][id].attendance[currentDay][period]=
-    cur===null?'P':cur==='P'?'A':cur==='A'?'T':null;
-  saveApp();
-  const v=APP.residentes[year][id].attendance[currentDay][period];
-  const btn=document.getElementById('ab-'+(period==='morning'?'m':'a')+'-'+id);
-  if(btn) {
-    btn.textContent=v==='P'?'✓':v==='A'?'✕':v==='T'?'⏱':'○';
-    btn.className='att-btn '+(v||'');
-  }
-  renderHomeSummary();
+function cycleAtt(year,id,period){
+  if(year!==homeYear||!['morning','afternoon'].includes(period))return;
+  const cur=APP.residentes[year]?.[id]?.attendance?.[currentDay]?.[period];
+  editLocalSlots([id],[currentDay],cur==null?'P':cur==='P'?'A':cur==='A'?'T':null,period);
 }
-
-function markAllDay(val) {
-  Object.keys(APP.residentes[homeYear]||{}).forEach(id=>{
-    if(!APP.residentes[homeYear][id].attendance) APP.residentes[homeYear][id].attendance={};
-    if(!APP.residentes[homeYear][id].attendance[currentDay])
-      APP.residentes[homeYear][id].attendance[currentDay]={morning:null,afternoon:null};
-    APP.residentes[homeYear][id].attendance[currentDay].morning=val;
-    APP.residentes[homeYear][id].attendance[currentDay].afternoon=val;
-  });
-  saveApp();
-  renderHomeAttTable();
-  renderHomeSummary();
-}
+function markAllDay(val){editLocalSlots(Object.keys(APP.residentes[homeYear]||{}),[currentDay],val);}
 
 function renderHomeSummary() {
   const container=document.getElementById('home-summary');
@@ -1526,6 +1543,7 @@ async function cadastrarEmailResidente(year,id){
 function preencherAvaliacao(id, year) {
   const r=APP.residentes[year][id];
   if(!r) return;
+  if(!acceptLocalIdentity(r.name,year))return;
   document.getElementById('av-residente').value=r.name;
   document.getElementById('av-ano').value=year;
   showScreen('avaliacao');
@@ -1548,7 +1566,7 @@ function updateScore(slider) {
   const valId=scoreMap[domain][idx];
   const valEl=document.getElementById(valId);
   if(valEl) {
-    valEl.textContent=val;
+    valEl.textContent=Number.isInteger(val)?val:'—';
     valEl.className='score-val'+(val<5?' baixo':val<7?' medio':'');
   }
   calcDomainMedia(domain);
@@ -1561,9 +1579,9 @@ function getDomainValues(domain) {
 
 function calcDomainMedia(domain) {
   const vals=getDomainValues(domain);
-  const avg=vals.reduce((a,b)=>a+b,0)/vals.length;
+  const avg=vals.length&&vals.every(Number.isInteger)?vals.reduce((a,b)=>a+b,0)/vals.length:null;
   const el=document.getElementById('media-'+domain);
-  if(el) el.textContent='Média: '+avg.toFixed(1);
+  if(el) el.textContent='Média: '+ResidAcademic.grade(avg);
   return avg;
 }
 
@@ -1571,8 +1589,12 @@ function calcFinal() {
   const mc=calcDomainMedia('conhecimentos');
   const mh=calcDomainMedia('habilidades');
   const ma=calcDomainMedia('atitudes');
+  if([mc,mh,ma].includes(null)){
+    document.getElementById('media-final').textContent='—';
+    document.getElementById('conceito-texto').textContent='Complete as nove notas';return null;
+  }
   const final=(mc+mh+ma)/3;
-  document.getElementById('media-final').textContent=final.toFixed(1);
+  document.getElementById('media-final').textContent=ResidAcademic.grade(final);
   const el=document.getElementById('conceito-texto');
   if(final>=9){el.textContent='⭐ Ótimo';el.className='conceito-texto otimo';}
   else if(final>=7){el.textContent='👍 Bom';el.className='conceito-texto bom';}
@@ -1587,36 +1609,54 @@ function salvarAvaliacao() {
   const periodo=document.getElementById('av-periodo').value;
   const setor=document.getElementById('av-setor').value.trim();
   const data=document.getElementById('av-data').value;
+  if(localTarget[0]!==residente||localTarget[1]!==ano)return showToast('Confirme o residente e o ano antes de preencher as notas.','e');
   if(!residente||!ano||!periodo) { showToast('Preencha todos os campos obrigatórios','e'); return; }
   const mc=calcDomainMedia('conhecimentos');
   const mh=calcDomainMedia('habilidades');
   const ma=calcDomainMedia('atitudes');
+  if([mc,mh,ma].includes(null))return showToast('Complete as nove notas. Zero é válido.','e');
+  if(!ResidAcademic.valid(data)||data>isoToday())return showToast('Confira a data de Manaus.','e');
   const mf=(mc+mh+ma)/3;
+  if(!confirm('Salvar ficha local de '+residente+' ('+ano+')?\n'+periodo+' • '+fmtBR(data)+' • Média '+ResidAcademic.grade(mf)))return;
   const avaliacao={
     id:Date.now(), residente, ano, periodo, setor,
     data:data||isoToday(),
-    dominios:{ conhecimentos:mc.toFixed(1), habilidades:mh.toFixed(1), atitudes:ma.toFixed(1) },
-    media_final:mf.toFixed(1),
+    dominios:{ conhecimentos:mc.toFixed(6), habilidades:mh.toFixed(6), atitudes:ma.toFixed(6) },
+    media_final:mf.toFixed(6),
     obs:document.getElementById('av-obs').value,
     timestamp:Date.now()
   };
   const avals=loadArr('avaliacoes');
   avals.push(avaliacao);
-  saveArr('avaliacoes', avals);
+  try{localStorage.setItem('avaliacoes',JSON.stringify(avals));}
+  catch{showToast('Não foi possível salvar. O formulário foi mantido.','e');return;}
   updateResidentesList();
   sincronizarAuto('avaliacao', avaliacao);
-  showToast('✓ Avaliação salva!','s');
+  showToast('Avaliação salva no aparelho. Confira a sincronização.','s');
   limparAvaliacao();
 }
 
+let localTarget=['',''];
+function acceptLocalIdentity(name,year){
+  if(localTarget[0]===name&&localTarget[1]===year)return true;
+  const dirty=[...document.querySelectorAll('.score-slider')].some(x=>x.value!=='')||document.getElementById('av-obs').value.trim();
+  if(dirty&&!confirm('Descartar notas e comentários antes de trocar de residente?'))return false;
+  if(dirty||localTarget[0]&&localTarget[1]){
+    document.querySelectorAll('.score-slider').forEach(x=>{x.value='';updateScore(x);});
+    for(const id of ['av-obs','av-periodo','av-setor'])document.getElementById(id).value='';
+    document.getElementById('av-data').value=isoToday();
+  }
+  localTarget=[name,year];return true;
+}
 function limparAvaliacao() {
+  localTarget=['',''];
   document.getElementById('av-residente').value='';
   document.getElementById('av-ano').value='';
   document.getElementById('av-periodo').value='';
   document.getElementById('av-setor').value='';
   document.getElementById('av-data').value=isoToday();
   document.getElementById('av-obs').value='';
-  document.querySelectorAll('.score-slider').forEach(s=>{s.value=7;updateScore(s);});
+  document.querySelectorAll('.score-slider').forEach(s=>{s.value='';updateScore(s);});
   calcFinal();
 }
 
@@ -1625,7 +1665,7 @@ function updateResidentesList() {
   ['R1','R2','R3'].forEach(yr=>{
     Object.values(APP.residentes[yr]||{}).forEach(r=>names.push(r.name));
   });
-  const existing=loadArr('avaliacoes').map(a=>a.residente);
+  const existing=window.ResidPedSecurity?.unlocked()?loadArr('avaliacoes').map(a=>a.residente):[];
   const all=[...new Set([...names,...existing])];
   document.querySelectorAll('#residentes-list').forEach(dl=>{
     dl.innerHTML=all.map(n=>`<option value="${escapeHtml(n)}">`).join('');
@@ -1893,15 +1933,16 @@ function renderDashboard() {
       }).join('');
 }
 
-function limparTodosDados() {
-  if(!confirm('Tem certeza? Todos os dados serão excluídos permanentemente.')) return;
-  localStorage.removeItem('avaliacoes');
-  localStorage.removeItem('autoavaliacoes');
-  localStorage.removeItem(PONTO_KEY);
-  localStorage.removeItem(KEY);
-  APP={ preceptorName:'', programas:{ R1:{moduloName:'',startDate:'',endDate:'',morning:'Manhã',afternoon:'Tarde'}, R2:{moduloName:'',startDate:'',endDate:'',morning:'Manhã',afternoon:'Tarde'}, R3:{moduloName:'',startDate:'',endDate:'',morning:'Manhã',afternoon:'Tarde'} }, residentes:{R1:{},R2:{},R3:{}}, pontoConfig:{nome:'',latitude:null,longitude:null,raio:150} };
-  renderDashboard();
-  showToast('Dados excluídos','e');
+function limparTodosDados(){
+  if(!window.ResidPedSecurity?.unlocked())return;
+  if(window.ResidPedSecurity.busy())return showToast('Aguarde a sincronização.','e');
+  let pending;
+  try{pending=JSON.parse(localStorage.getItem('residped_pendentes')||'[]');}catch{pending=null;}
+  if(!Array.isArray(pending)||pending.length)return showToast('Há envios a conferir. Revise a fila antes de limpar.','e');
+  if(!confirm('Remover deste navegador cadastros locais, notas, ponto, cópias preservadas e versão de sincronização? Confira os registros centrais antes. Esta ação local é irreversível.'))return;
+  if(prompt('Digite REMOVER para confirmar a exclusão local.')!=='REMOVER')return;
+  for(const key of [KEY,PONTO_KEY,'avaliacoes','autoavaliacoes','residped_pendentes','residped_fila_legada_v1','residped_cadastros_revisao_v1'])localStorage.removeItem(key);
+  location.reload();
 }
 
 // ============================================================
@@ -2164,17 +2205,20 @@ async function applyUpdate(){try{const reg=await navigator.serviceWorker.getRegi
 // INIT
 // ============================================================
 window.addEventListener('DOMContentLoaded',()=>{
-  loadApp();
   currentDay=isoToday();
   document.getElementById('av-data').value=isoToday();
-  updateResidentesList();
-  renderHome();
-  document.querySelectorAll('.score-slider').forEach(s=>updateScore(s));
+  const who=document.getElementById('av-residente'),group=document.getElementById('av-ano');
+  who.onchange=group.onchange=()=>{
+    if(!acceptLocalIdentity(who.value.trim(),group.value)){who.value=localTarget[0];group.value=localTarget[1];}
+  };
+  document.getElementById('av-data').max=isoToday();
+  document.querySelectorAll('.score-slider').forEach(s=>{s.setAttribute('aria-label',s.closest('.score-item').querySelector('.score-label').textContent);updateScore(s);});
   calcFinal();
   renderAutoCompetencias();
   atualizarStatusSync();
   setInterval(()=>{if(document.getElementById('screen-ponto').classList.contains('active'))renderPonto();},30000);
-  window.addEventListener('online',()=>{showToast('🌐 Online','s');setTimeout(processarFila,1000);});
+  // O painel será aberto pelo último script defer, com os módulos já iniciados.
+  window.addEventListener('online',()=>{showToast('Conexão restabelecida. Confira os envios antes de sincronizar.','s');});
 });
 </script>
 </body>

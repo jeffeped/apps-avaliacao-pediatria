@@ -2,7 +2,7 @@
   'use strict';
   let confirmed=null,busy=false,loading=false,pending=null,request=0;
   function sameSession(value){return TOKEN===value&&PROFILE&&PROFILE.papel==='residente';}
-  function apply(result){confirmed={pontos:result.pontos||[],aberto:result.aberto||null};savePoints(confirmed.pontos);}
+  function apply(result){confirmed={pontos:result.pontos||[],aberto:result.aberto||null};}
   async function refresh(){
     const credential=TOKEN,id=++request;if(!credential||!PROFILE)return;
     loading=true;render();
@@ -41,7 +41,10 @@
   }
   const originalStart=start,originalLogout=logout;
   window.start=function(){confirmed=null;pending=null;request++;originalStart();refresh();};
-  window.logout=async function(){request++;confirmed=null;pending=null;try{await originalLogout();}finally{TOKEN='';PROFILE=null;document.getElementById('app').classList.add('hidden');document.getElementById('login').classList.remove('hidden');}};
+  window.logout=async function(){
+    if(autoSaving||busy){toast('Aguarde a confirmação do envio.',true);return;}
+    if((residentTopics?.hasUnsaved()||autoDrafts.size||Object.keys(MODULE_ANSWERS).length||['mod-nome','mod-periodo','mod-positivos','mod-melhorias','mod-dificuldades','mod-sugestoes'].some(id=>document.getElementById(id)?.value?.trim()))&&!window.confirm('Sair e descartar os rascunhos desta sessão?'))return;
+    receiptSequence++;request++;confirmed=null;pending=null;try{await originalLogout();}finally{TOKEN='';PROFILE=null;document.getElementById('app').classList.add('hidden');document.getElementById('login').classList.remove('hidden');}};
   window.renderPonto=render;window.registrar=register;
   window.ResidentPointSecurity={refresh};
   const button=document.createElement('button');button.type='button';button.textContent='Atualizar consulta do ponto';button.onclick=refresh;document.getElementById('history').before(button);

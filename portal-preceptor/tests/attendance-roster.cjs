@@ -6,7 +6,7 @@ const el={afYear:{value:''},afResident:{value:'',set innerHTML(v){this.markup=v;
 const requests=[],af=id=>el[id],esc=x=>String(x).replaceAll('<','&lt;'),escAttr=x=>esc(x).replaceAll('"','&quot;');
 const api=(route,p)=>new Promise((resolve,reject)=>requests.push({route,p,resolve,reject}));
 const r1={id:'1',ano:'R1',nome:'Fictícia Um'},r2={id:'2',ano:'R2',nome:'Fictício Dois'},r3={id:'3',ano:'R3',nome:'Fictícia Três'},extra={id:'4',ano:'R3',nome:'Outro módulo <fictício>'};
-const ctx=vm.createContext({af,api,esc,escAttr,renderAttendance:()=>{},attendanceResidents:[r1,r2,r3],attendanceYearRoster:[],attendanceRosterRequest:0,attendanceRosterState:''});
+const ctx=vm.createContext({attendanceWeekStart:'',af,api,esc,escAttr,renderAttendance:()=>{},attendanceResidents:[r1,r2,r3],attendanceYearRoster:[],attendanceRosterRequest:0,attendanceRosterState:''});
 vm.runInContext(s,ctx);
 (async()=>{assert.equal(ctx.attendanceVisibleResidents().length,3);
 el.afYear.value='R1';const one=ctx.loadAttendanceResidentOptions();
@@ -20,7 +20,7 @@ el.afYear.value='R3';const fail=ctx.loadAttendanceResidentOptions();requests[2].
 assert.equal(el.afRosterRetry.hidden,false);
 const three=ctx.loadAttendanceResidentOptions();requests[3].resolve({ano:'R3',residentes:[r3,extra]});await three;
 assert.match(el.afResident.markup,/Fictícia Três/);assert.match(el.afResident.markup,/Outro módulo &lt;fictício>/);
-el.afResident.value='4';assert.equal(ctx.attendanceVisibleResidents().length,0);assert.match(ctx.attendanceSelectionMessage([]),/Sem vínculo/);
+el.afResident.value='4';assert.equal(ctx.attendanceVisibleResidents().length,0);assert.match(ctx.attendanceSelectionMessage([]),/Não foi possível carregar a frequência/);
 el.afResident.value='3';assert.equal(ctx.attendanceVisibleResidents()[0].id,'3');
 el.afYear.value='R1';const again=ctx.loadAttendanceResidentOptions();requests[4].resolve({ano:'R1',residentes:[r1]});await again;
 assert.match(el.afResident.markup,/Fictícia Um/);assert.equal(el.afResident.value,'');

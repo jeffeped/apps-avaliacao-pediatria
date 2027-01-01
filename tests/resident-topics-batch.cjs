@@ -25,12 +25,12 @@ function setup() {
     assert.equal(route,'temas_residente');
     calls.push({...payload});
     if(!payload.acao)return {ano:'R1',temas:structuredClone(stored)};
-    const t=stored.find(t=>t.id===payload.tema);
-    if(fixture.fail===payload.tema)throw Error('Sem conexão');
+    assert.equal(payload.acao,'salvar_lote');
+    if(payload.alteracoes.some(v=>v.tema===fixture.fail))throw Error('Sem conexão');
     if(fixture.after)await fixture.after;
-    t[payload.campo]=payload.valor;
+    for(const change of payload.alteracoes)stored.find(t=>t.id===change.tema)[change.campo]=change.valor;
     if(fixture.lost)throw Error('A confirmação não chegou');
-    return {li:t.li,discuti:t.discuti};
+    return {confirmadas:stored.filter(t=>payload.alteracoes.some(x=>x.tema===t.id)).map(t=>({tema:t.id,li:t.li,discuti:t.discuti}))};
   });
   function all(node=root){return [node,...node.children.flatMap(x=>all(x))];}
   const save=()=>all().find(x=>x.tag==='button' && x.textContent==='Salvar marcações');
@@ -52,27 +52,26 @@ test('ativa vários itens sem enviar, mantém o rascunho entre abas e salva só 
   await f.view.load(); // user comes back to the tab
   assert.equal(f.calls.length,1);
   await f.save().click();
-  assert.deepEqual(f.calls.slice(1),[
-    {acao:'salvar',tema:'a',campo:'discuti',valor:true},
-    {acao:'salvar',tema:'b',campo:'li',valor:true}
-  ]);
+  assert.deepEqual(JSON.parse(JSON.stringify(f.calls.slice(1))),[{acao:'salvar_lote',alteracoes:[
+    {tema:'a',campo:'discuti',valor:true},{tema:'b',campo:'li',valor:true}
+  ]}]);
   assert.equal(f.stored[0].li,true);
   assert.equal(f.save().disabled,true);
   assert.match(f.status().textContent,/salv/i);
   assert.equal(f.listeners.has('beforeunload'),false);
 });
 
-test('preserva marcações não confirmadas e não reenvia as confirmadas',async()=>{
+test('preserva o lote recusado e tenta de novo sem gravação parcial',async()=>{
   const f=setup();await f.view.load();
   f.item('Li','Tema A').click();f.item('Li','Tema B').click();
   f.fixture.fail='b';
   await f.save().click();
-  assert.equal(f.stored[0].li,false);
+  assert.equal(f.stored[0].li,true);
   assert.equal(f.item('Li','Tema B').attrs['aria-pressed'],'true');
   assert.match(f.status().textContent,/não|pendent/i);
   f.fixture.fail=null;
   await f.save().click();
-  assert.deepEqual(f.calls.slice(1).map(x=>x.tema),['a','b','b']);
+  assert.deepEqual(f.calls.slice(1).map(x=>x.alteracoes.map(t=>t.tema).join(',')),['a,b','a,b']);
   assert.equal(f.stored[1].li,true);
 });
 
@@ -97,5 +96,5 @@ test('se a confirmação se perde e o usuário desfaz, envia explicitamente o no
   assert.equal(f.save().disabled,false);
   f.fixture.lost=false;await f.save().click();
   assert.equal(f.stored[1].li,false);
-  assert.deepEqual(f.calls.slice(1).map(x=>x.valor),[true,false]);
+  assert.deepEqual(f.calls.slice(1).map(x=>x.alteracoes[0].valor),[true,false]);
 });

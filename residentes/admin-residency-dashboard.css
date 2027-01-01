@@ -12,3 +12,8 @@
 .residency-grid dd { margin: 2px 0 0; }
 .residency-grid .supervision-actions { margin-top: 14px; }
 .residency-grid .supervision-actions .btn { width: auto; }
+
+.residency-overview [data-period] {font-weight:700;color:#064c38;}
+.residency-overview summary {cursor:pointer;font-weight:600;padding:8px 0}
+.residency-overview select,.residency-overview input {width:100%;min-height:44px;max-width:100%;font-size:16px;}
+.residency-grid .supervision-actions .btn {min-height:44px;}

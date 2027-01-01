@@ -12,6 +12,23 @@
   const option=(s,v,t)=>s.add(new Option(t,v));
   const visible=(id,yes)=>{const x=by(id);x.classList.toggle('hide',!yes);if(x.tagName==='FIELDSET')x.disabled=!yes;};
   function situacao(){const s=text('situacao');visible('observada',s==='observada');visible('pacto-area',s==='observada');visible('ausente',s!==''&&s!=='observada');}
+  let target={ano:'',id:''};
+  const fields=['obs','nivel','feedback','pacto','rever','motivo','contexto','situacao','tipo','epa'];
+  const dirty=()=>fields.some(k=>!!text(k))||by('ciencia').checked;
+  function resetEntry(){
+    fields.forEach(k=>{by(k).value='';});by('ciencia').checked=false;
+    by('data').value=by('data').max=hoje();by('descricao').textContent='';
+    by('retorno').textContent='';tentativa=null;situacao();
+  }
+  function changePerson(yearChange){
+    if(salvando||dirty()&&!confirm('Descartar a observação em andamento e mudar de residente ou ano?')){
+      by('ano').value=target.ano;by('res').value=target.id;return;
+    }
+    resetEntry();target={ano:text('ano'),id:yearChange?'':text('res')};
+    by('salvar').disabled=!target.id;
+    if(yearChange)return listarAno();
+    historico();
+  }
   function init() {
     if(inicializado)return; inicializado=true;
     epas.forEach((e,i)=>option(by('epa'),String(i+1).padStart(2,'0'),String(i+1).padStart(2,'0')+' · '+e[0]));
@@ -20,8 +37,8 @@
     const img=new Image();img.alt='Universidade do Estado do Amazonas';img.width=105;img.src=logoUEA;by('logo').append(img);
     by('epa').addEventListener('change',()=>{by('descricao').textContent=epas[Number(text('epa'))-1]?.[1]||'';});
     by('situacao').addEventListener('change',situacao);
-    by('ano').addEventListener('change',()=>listarAno());
-    by('res').addEventListener('change',()=>{by('salvar').disabled=!text('res');historico();});
+    by('ano').addEventListener('change',()=>changePerson(true));
+    by('res').addEventListener('change',()=>changePerson(false));
     by('salvar').disabled=true;
     by('form').addEventListener('submit',salvar);
   }
@@ -62,7 +79,7 @@
       sel.disabled=!lista.length;
       if(lista.some(x=>x.id===escolhido))sel.value=escolhido;
       by('salvar').disabled=!sel.value;
-      if(sel.value)historico();
+      target={ano,id:sel.value};if(sel.value)historico();
     }catch(e){
       if(gen!==anoReq)return;
       sel.replaceChildren(new Option('Lista indisponível',''));
@@ -100,6 +117,11 @@
     const sit=text('situacao'), obs=sit==='observada';
     const dados={acao:'salvar',seletor:'ano-v1',ano:text('ano'),modulo:text('modulo'),residenteId:text('res'),data:text('data'),tipo:text('tipo'),epa:text('epa'),catalogo:CATALOGO,contexto:text('contexto'),situacao:sit,observacao:obs?text('obs'):'',nivel:obs?text('nivel'):'',feedback:obs?text('feedback'):'',pacto:obs?text('pacto'):'',reobservar:obs?text('rever'):'',ciencia:obs&&by('ciencia').checked,motivo:obs?'':text('motivo')};
     if(!lista.some(x=>x.id===dados.residenteId)||!dados.modulo)return;
+    const person=lista.find(x=>x.id===dados.residenteId);
+    if(target.id!==dados.residenteId||target.ano!==dados.ano||!dados.data||dados.data>hoje()){
+      by('retorno').textContent='Confira o residente, o ano e a data da observação.';return;
+    }
+    if(!confirm('Salvar EPA '+dados.epa+' de '+person.nome+' ('+dados.ano+')?\n'+dados.data.split('-').reverse().join('/')+' • '+by('modulo').selectedOptions[0].textContent+'\n'+(dados.feedback||dados.motivo)))return;
     const key=JSON.stringify(dados);
     if(!tentativa || tentativa.key!==key)tentativa={key,id:crypto.randomUUID()};
     const feedback=by('retorno'), controls=[...by('form').elements].map(el=>[el,el.disabled]);
@@ -107,9 +129,7 @@
     try {
       const r=await api('ficha_epa_preceptor',{...dados,id:tentativa.id});
       if(r.id!==tentativa.id)throw new Error('O servidor não confirmou o registro.');
-      tentativa=null;
-      ['obs','nivel','feedback','pacto','rever','motivo','contexto','situacao'].forEach(id=>{by(id).value='';});
-      by('ciencia').checked=false;
+      resetEntry();
       feedback.textContent='Observação salva.';historico();
     } catch(e){feedback.textContent='Salvamento não confirmado: '+(e.message||'tente novamente')+'. Confira o histórico se já enviou.';}
     finally{salvando=false;controls.forEach(([el,disabled])=>{el.disabled=disabled;});situacao();}
@@ -194,5 +214,5 @@
       card.append(label,resumo);box.append(card);
     });
   }
-  window.residPedFichaEpa={abrir,renderCatalogo};
+  window.residPedFichaEpa={abrir,renderCatalogo,dirty,busy:()=>salvando};
 })();

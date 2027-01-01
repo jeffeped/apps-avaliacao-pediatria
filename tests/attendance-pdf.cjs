@@ -1,7 +1,7 @@
 // Verifica somente dados sintéticos em memória e uma API simulada.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),vm=require('node:vm');
-const {chromium}=require('playwright'),{PDFDocument,PDFName,PDFSignature}=require('../portal-preceptor/vendor/pdf-lib.min.js');
-const root=path.resolve(__dirname,'..'),out=path.resolve(root,'../../tmp/pdfs/attendance-tests');fs.mkdirSync(out,{recursive:true});
+const {PDFDocument,PDFName,PDFSignature}=require('../portal-preceptor/vendor/pdf-lib.min.js');
+const root=path.resolve(__dirname,'..'),out=process.env.ATTENDANCE_PDF_UNIT_ONLY==='1'?fs.mkdtempSync(path.join(require('node:os').tmpdir(),'rp-test-')):path.resolve(root,'../../tmp/pdfs/attendance-tests');fs.mkdirSync(out,{recursive:true});
 globalThis.PDFLib=require('../portal-preceptor/vendor/pdf-lib.min.js');require('../portal-preceptor/evaluation-pdf.js');require('../portal-preceptor/attendance-pdf.js');
 const logo=fs.readFileSync(path.join(root,'portal-preceptor/assets/uea-logo-verde.pdf'));
 const resident={id:'r1',nome:'Residente de teste',ano:'R1',modulo:'Enfermaria de Pediatria'};
@@ -31,6 +31,7 @@ const server=http.createServer((req,res)=>{
   new vm.Script([...fs.readFileSync(path.join(root,'portal-preceptor/index.html'),'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n'));
   if(process.env.ATTENDANCE_PDF_UNIT_ONLY==='1'){console.log('OK: gerador do preceptor; 28, 29, 30 e 31 dias; assinatura vazia; conflitos e validações.');return;}
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const {chromium}=require('playwright');
   const browser=await chromium.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
   try{
     const context=await browser.newContext({viewport:{width:1100,height:950},serviceWorkers:'block'}),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));

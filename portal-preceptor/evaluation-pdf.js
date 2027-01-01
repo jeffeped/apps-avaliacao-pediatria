@@ -10,7 +10,7 @@
 
   function score(value) {
     const number = gradeValue(value);
-    return number === null ? '-' : number.toFixed(1).replace('.', ',');
+    return number === null ? '-' : (root.ResidAcademic?.grade(number)??number.toFixed(1).replace('.', ','));
   }
 
   // Reconstitui apenas agregados ausentes a partir das notas registradas.
@@ -225,7 +225,12 @@
       const observations = String(evaluation.observacoes || '').trim();
       if (observations) {
         const observationLines = wrap(observations.replace(/\s+/g,' '), content, 9);
-        ensureSpace(17 + observationLines.length*12 + 90);
+        const required = 17 + observationLines.length*12 + 90;
+        if (y + required > height-bottom) {
+          if (y + 14 <= height-bottom) text('Observações e assinatura na página seguinte.', margin, y, 9, regular, muted);
+          addPage();
+        }
+        ensureSpace(required);
         text('OBSERVAÇÕES DO PRECEPTOR', margin, y, 9, bold, green); y += 17;
         for (const value of observationLines) {
           text(value, margin, y, 9); y += 12;

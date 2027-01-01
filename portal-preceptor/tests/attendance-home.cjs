@@ -11,10 +11,10 @@ const dom={},af=(id)=>dom[id]??=( {value:'',classList:{toggle(){}},setAttribute(
 const r={id:'fake',nome:'Residente fictícia',ano:'R2',modulo:'Ambulatório'},other={id:'fake2',nome:'Outro fictício',ano:'R1',modulo:'UTI'};
 const ds=['2026-12-07','2026-12-08','2026-12-09','2026-12-10','2026-12-11'],draft={},saved={};
 const attendanceKey=(...a)=>JSON.stringify(a),turns=['Manhã','Tarde'];saved[attendanceKey(r.id,ds[0],turns[0])]='P';saved[attendanceKey(r.id,ds[0],turns[1])]='A';saved[attendanceKey(r.id,ds[1],turns[0])]='X';
-const view=vm.createContext({af,attendanceKey,afTurnos:turns,weekDays:()=>ds,attendanceMode:'week',attendanceWeekStart:ds[0],attendanceDay:ds[0],attendanceReady:true,attendanceBusy:false,attendanceError:'',attendanceVisibleResidents:()=>[r],attendanceSelectionMessage:()=>'',attendanceDraft:draft,attendanceSaved:k=>saved[k]||'',attendanceCurrent:k=>draft[k]||saved[k]||'',attendanceLabels:{P:'Presente',A:'Falta',T:'Atraso'},afDate:d=>new Date(d+'T12:00:00Z'),esc:String,escAttr:String,formatWeekDay:String});
+const view=vm.createContext({attendanceYearRoster:[r],manausDate:()=>ds[4],af,attendanceKey,afTurnos:turns,weekDays:()=>ds,attendanceMode:'week',attendanceWeekStart:ds[0],attendanceDay:ds[0],attendanceReady:true,attendanceBusy:false,attendanceError:'',attendanceVisibleResidents:()=>[r],attendanceSelectionMessage:()=>'',attendanceDraft:draft,attendanceSaved:k=>saved[k]||'',attendanceCurrent:k=>draft[k]||saved[k]||'',attendanceLabels:{P:'Presente',A:'Falta',T:'Atraso'},afDate:d=>new Date(d+'T12:00:00Z'),esc:String,escAttr:String,formatWeekDay:String});
 vm.runInContext(js,view);view.renderAttendance();
-assert.match(dom.attendanceBody.innerHTML,/M: P/);assert.match(dom.attendanceBody.innerHTML,/T: F/);
-assert.match(dom.afOverview.innerHTML,/1 pres. · 1 faltas · 0 atrasos · 1 divergente/);
+assert.match(dom.attendanceBody.innerHTML,/Manhã: Presente/);assert.match(dom.attendanceBody.innerHTML,/Tarde: Falta/);
+assert.match(dom.afOverview.innerHTML,/Presentes: 1 · Faltas: 1 · Atrasos: 0 · 1 divergente/);
 assert.equal(view.attendanceWeekTotals(other,ds).P,0);
 view.attendanceMode='day';view.renderAttendance();assert.match(dom.afDailyBody.innerHTML,/<th scope="row">/);
 assert.match(dom.afDailyBody.innerHTML,/data-af-turno="Manhã".*data-af-turno="Tarde"/);

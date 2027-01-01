@@ -77,7 +77,7 @@
   year.onchange=load;
   resident.onchange=()=>{resetForm();status.textContent='';form.hidden=!resident.value;loadHistory();};
   find('[data-epa-login]').onclick=abrirLoginAutoavaliacoes;
-  find('[data-epa-logout]').onclick=signOutSupervision;
+  find('[data-epa-logout]').onclick=()=>signOutSupervision();
   find('[data-epa-refresh]').onclick=load;
   form.onsubmit=async(event)=>{
     event.preventDefault();
